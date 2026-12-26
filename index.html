@@ -234,14 +234,14 @@
     .modal-textarea { min-height: 86px; resize: vertical; }
 
     .letter-modal-card {
-      width: min(680px, 94vw); max-height: 76vh; border-radius: 20px;
+      width: min(720px, 94vw); max-height: 78vh; border-radius: 20px;
       background: #fff; color: var(--ink); padding: 32px;
       box-shadow: 0 30px 90px rgba(225, 29, 72, 0.16);
       border: 1px solid rgba(225, 29, 72, 0.16);
       display: flex; flex-direction: column; gap: 14px;
     }
     .letter-scroll {
-      overflow-y: auto; padding-right: 10px; line-height: 1.82; font-size: 15px; color: #33232a;
+      overflow-y: auto; padding-right: 12px; line-height: 1.85; font-size: 15px; color: #33232a;
     }
     .letter-scroll p { margin-bottom: 16px; }
     .letter-scroll p:last-child { margin-bottom: 0; }
@@ -275,9 +275,9 @@
       </div>
     </div>
     <nav id="giftNav">
-      <a class="gift-link" data-gift="1" data-hour="6" href="./gift-1.html">GIFT 1 · 6AM <span class="gift-timer" data-timer="1">--:--:--</span></a>
-      <a class="gift-link" data-gift="2" data-hour="12" href="./gift-2.html">GIFT 2 · 12PM <span class="gift-timer" data-timer="2">--:--:--</span></a>
-      <a class="gift-link" data-gift="3" data-hour="18" href="./gift-3.html">GIFT 3 · 6PM <span class="gift-timer" data-timer="3">--:--:--</span></a>
+      <a class="gift-link" data-gift="1" data-hour="6" href="./gift-1.html">GIFT 1 . 6AM <span class="gift-timer" data-timer="1">--:--:--</span></a>
+      <a class="gift-link" data-gift="2" data-hour="12" href="./gift-2.html">GIFT 2 . 12PM <span class="gift-timer" data-timer="2">--:--:--</span></a>
+      <a class="gift-link" data-gift="3" data-hour="18" href="./gift-3.html">GIFT 3 . 6PM <span class="gift-timer" data-timer="3">--:--:--</span></a>
     </nav>
     <button class="sound-btn" id="soundBtn">SOUND OFF</button>
   </header>
@@ -373,13 +373,29 @@
   <div class="modal" id="letterModal">
     <div class="letter-modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <small style="color:var(--accent);font-weight:800;letter-spacing:0.08em;">FOR PUGGU · A LETTER FROM MY HEART</small>
+        <small style="color:var(--accent);font-weight:800;letter-spacing:0.08em;">FOR PUGGU . LOVE LETTER</small>
         <small style="color:var(--muted);font-weight:700;">HAPPY BIRTHDAY</small>
       </div>
-      <div class="letter-scroll">
-        <p>Happy birthday, Puggu. Before anything else, I just want you to pause, breathe, and feel how deeply proud I am of the woman you are becoming. We have had misunderstandings and heavy weeks, and I own my part in every careless word or moment where you deserved more patience. You do not have to carry perfection to be loved by me—you only have to be yourself, and I promise to keep showing up calmer, gentler, and more attentive every single day.</p>
-        <p>Watching you fight for NEET makes me admire you more than I ever know how to put into words. Every diagram you revise, every tough mock test you survive, and every quiet hour you spend at your desk is building the doctor you were meant to be. One low score never cancels your brilliance, and when the day finally comes that people call you Doctor, our whole family is going to burst with pride.</p>
-        <p>And when I look ahead at the life we are building, my heart feels full. I picture our NGO turning your compassion into real clinics, care kits, and hope for people who need a kind voice. I picture our home filled with warmth—our three children running down the hall with your laugh, and both sets of our parents living safely under one roof with us, respected, healthy, and surrounded by morning chai and festival lights. Keep smiling, my love; the best chapters of our story are still ahead of us.</p>
+      <div class="letter-scroll" id="loveLetterBody">
+        <p>Happy birthday, Puggu. Today is your day, and I want you to sit down, take a deep breath, and feel how much I love you and how proud I am of you. Forget about marks, ranks, clocks, and worries for a few minutes. You have worked so hard this year, often in silence, and you deserve to smile without guilt. Whenever I look at our future, I do not just see dreams on paper. I see your kindness, your courage, and the life we are slowly building together.</p>
+
+        <p>I also want to talk honestly about us. We have had fights, misunderstandings, and tired days where neither of us handled things smoothly. I take full responsibility for my mistakes. I know there were times I spoke too fast, replied carelessly, or made you feel less heard than you should feel. Love is not easy every single afternoon. Real love shows up when ego drops, when someone says sorry with an open heart, and when both people choose to fix things instead of walking away. You never have to be perfect for me to love you. I am working every day to be calmer, kinder, and more patient with you.</p>
+
+        <p>What I admire most about you is how deeply you care. You notice small things that other people miss. You remember when someone is hurt, and you try to make them feel safe. Never think your soft heart is a weakness. The world already has enough harshness, and your warmth is rare. I want our relationship to be a place where you can rest, tell me what is on your mind without fear, and laugh like we used to on our best days.</p>
+
+        <p>Your NEET preparation is one of the biggest reasons I respect you so much. People who have never sat with heavy books late at night do not understand how draining it is. There are days when the syllabus feels too big, when mock test scores hurt, and when you doubt yourself. Please remember that one bad test does not define your brain or your future. You do not have to finish the whole mountain today. Just finish this hour, revise one honest chapter, and keep going. Every single page you read is bringing you closer to your white coat.</p>
+
+        <p>Close your eyes and think about the day people call you Doctor. Think about how proud your parents will be, how proud my parents will be, and how proud you will feel when you look in the mirror. Patients will trust you because you do not just treat bodies, you care about people. Even when you feel slow or tired, keep walking. The doctor you want to become is already inside you.</p>
+
+        <p>Our dreams go even further than a hospital. I feel so proud when I think about our NGO. Many people talk about helping others, but we actually want to build something real. With your medical heart and my energy to plan and build, we can run health camps, give medicines and care kits, support poor students with books, and stand beside families who have nobody else. Our NGO will be about real work and real dignity, not just photos or speeches.</p>
+
+        <p>I also love thinking about our future home. I see a warm house full of light, good food, and peace. I see our three children running around with your smile, asking a hundred questions every evening, fighting over toys, and coming to you whenever they need comfort. You are going to be an amazing mother. You will teach them good manners, listen to their fears, and cheer for every small win in their lives.</p>
+
+        <p>And living right there with us will be both sets of our parents. Having our parents under one roof is not a burden to me, it is a blessing. I want morning tea with them, old stories at dinner, festival mornings together, and the peace of knowing they are safe, respected, and never lonely. Watching our three kids grow up with their grandparents around will be one of the greatest gifts of our life.</p>
+
+        <p>All the little things that bring a smile to your face matter to me too. Good street food, your favorite songs, a quiet evening drive, neat notes, hot tea when it is cold, and small surprises that remind you someone is thinking of you. Do not wait until every goal is finished to enjoy life. Smile today, rest a little, and let yourself be celebrated.</p>
+
+        <p>Happy birthday, my love. Be proud of how far you have come. Be proud of the student, the partner, the future doctor, the NGO founder, the mother of three, and the daughter you are. No matter what happens, I am standing right beside you. I love you today, tomorrow, and always.</p>
       </div>
     </div>
     <div class="modal-actions">
@@ -394,9 +410,9 @@
     const previewMode = new URLSearchParams(location.search).get("preview") === "1";
 
     const gifts = [
-      { id: 1, hour: 6,  href: "./gift-1.html", label: "GIFT 1 · 6AM" },
-      { id: 2, hour: 12, href: "./gift-2.html", label: "GIFT 2 · 12PM" },
-      { id: 3, hour: 18, href: "./gift-3.html", label: "GIFT 3 · 6PM" }
+      { id: 1, hour: 6,  href: "./gift-1.html", label: "GIFT 1 . 6AM" },
+      { id: 2, hour: 12, href: "./gift-2.html", label: "GIFT 2 . 12PM" },
+      { id: 3, hour: 18, href: "./gift-3.html", label: "GIFT 3 . 6PM" }
     ];
 
     function fmtCountdown(ms) {
@@ -446,8 +462,8 @@
       { title: "White Coat Moment", cat: "MILESTONES", date: "Earned", note: "Seeing your name with Dr. in front of it will make everyone in our family tear up with pride.", bg: "linear-gradient(135deg,#590d22,#c9184a)", photo: "", y: 55 },
       { title: "Our NGO Impact", cat: "NGO", date: "Changing Lives", note: "Clinics, care kits, and hope for families who need your warmth most.", bg: "linear-gradient(135deg,#f7971e,#ffd200)", photo: "", y: -25 },
       { title: "Our Three Little Stars", cat: "FAMILY", date: "Future Home", note: "Three kids running down the hallway with your laugh and your kindness.", bg: "linear-gradient(135deg,#ff5e62,#ff9966)", photo: "", y: 72 },
-      { title: "Parents Under One Roof", cat: "FAMILY", date: "Forever Home", note: "Morning chai with both sets of parents—safe, respected, and deeply cared for.", bg: "linear-gradient(135deg,#8e2de2,#4a00e0)", photo: "", y: -65 },
-      { title: "Quiet Sundays Together", cat: "US", date: "Always", note: "No rush, no misunderstandings—just holding hands and choosing patience.", bg: "linear-gradient(135deg,#0f2027,#2c5364)", photo: "", y: 32 },
+      { title: "Parents Under One Roof", cat: "FAMILY", date: "Forever Home", note: "Morning tea with both sets of parents, safe, respected, and deeply cared for.", bg: "linear-gradient(135deg,#8e2de2,#4a00e0)", photo: "", y: -65 },
+      { title: "Quiet Sundays Together", cat: "US", date: "Always", note: "No rush, no misunderstandings, just holding hands and choosing patience.", bg: "linear-gradient(135deg,#0f2027,#2c5364)", photo: "", y: 32 },
       { title: "After Tough Mock Tests", cat: "NEET", date: "Resilience", note: "Even on tired days, your discipline inspires me more than you know.", bg: "linear-gradient(135deg,#3a1c71,#d76d77)", photo: "", y: -50 },
       { title: "First NGO Camp", cat: "NGO", date: "Milestone", note: "Standing side by side, turning compassion into real action.", bg: "linear-gradient(135deg,#d90429,#ff758f)", photo: "", y: 60 },
       { title: "Our Dream Courtyard", cat: "MILESTONES", date: "Soon", note: "Warm lights, books on the table, school bags by the door, and peace.", bg: "linear-gradient(135deg,#f12711,#f5af19)", y: -35 },
