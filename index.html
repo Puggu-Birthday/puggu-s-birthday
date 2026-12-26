@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>6G Studio Clone — 3D Cylinder + Static Center 3D Model</title>
+  <title>6G Studio — Branding & Social Media Design</title>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   <style>
     :root {
@@ -39,25 +39,25 @@
       z-index: 0;
     }
 
-    /* Top/bottom edge blur vignettes */
+    /* Top/bottom radial edge-melt blur */
     .edge-blur-top, .edge-blur-bottom {
       position: fixed;
       left: 0; right: 0;
-      height: 86px;
+      height: 92px;
       pointer-events: none;
       z-index: 35;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(11px);
+      -webkit-backdrop-filter: blur(11px);
     }
     .edge-blur-top {
       top: 0;
-      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
-      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.92), transparent);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.92), transparent);
     }
     .edge-blur-bottom {
       bottom: 0;
-      mask-image: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
-      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+      mask-image: linear-gradient(to top, rgba(0,0,0,0.92), transparent);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.92), transparent);
     }
 
     /* Top HUD */
@@ -76,11 +76,7 @@
     }
     header > * { pointer-events: auto; }
 
-    .brand-clocks {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-    }
+    .brand-clocks { display: flex; align-items: center; gap: 24px; }
     .logo {
       font-size: 17px;
       font-weight: 900;
@@ -102,15 +98,11 @@
     nav {
       display: flex;
       gap: 22px;
-      background: rgba(255,255,255,0.75);
+      background: rgba(255,255,255,0.78);
       padding: 4px 10px;
       border-radius: 999px;
     }
-    nav a {
-      color: var(--ink);
-      text-decoration: none;
-      cursor: pointer;
-    }
+    nav a { color: var(--ink); text-decoration: none; cursor: pointer; }
     nav a:hover { color: var(--accent); }
 
     .sound-btn {
@@ -201,7 +193,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      background: rgba(255,255,255,0.7);
+      background: rgba(255,255,255,0.72);
       padding: 2px 6px;
       border-radius: 4px;
     }
@@ -285,6 +277,9 @@
     }
     footer > * { pointer-events: auto; }
 
+    .footer-meta { display: flex; align-items: center; gap: 18px; }
+    .scroll-cue { color: var(--muted); }
+
     .zg-toggle {
       display: flex;
       align-items: center;
@@ -345,12 +340,13 @@
       justify-content: space-between;
       box-shadow: 0 30px 80px rgba(0,0,0,0.22);
     }
-    .modal-actions { display: flex; gap: 12px; }
-    .modal-actions button {
+    .modal-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .modal-actions button, .modal-actions a {
       background: var(--ink);
       color: #fff;
       border: none;
-      padding: 10px 18px;
+      text-decoration: none;
+      padding: 10px 16px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 800;
@@ -364,7 +360,7 @@
     }
 
     @media (max-width: 780px) {
-      .clocks, .clients { display: none; }
+      .clocks, .clients, .scroll-cue { display: none; }
       .filters { right: 14px; }
       .hero-girl-3d, .hero-girl-img { width: min(82vw, 380px); height: min(58vh, 460px); }
     }
@@ -392,7 +388,7 @@
     <button class="sound-btn" id="soundBtn">SOUND OFF</button>
   </header>
 
-  <!-- Frameless, static, large center 3D girl illustration -->
+  <!-- Frameless, static, large center 3D model / cutout -->
   <div class="hero-center" id="hero">
     <model-viewer
       class="hero-girl-3d"
@@ -412,9 +408,9 @@
   <aside class="clients">
     <p>MY CLIENTS INCLUDE</p>
     <div class="client-logos">
-      <span>UBISOFT</span>
-      <span>KARMINE CORP</span>
-      <span>POPCORN</span>
+      <span>KELEOPS</span>
+      <span>LIGUE 1</span>
+      <span>WEBEDIA</span>
     </div>
   </aside>
 
@@ -432,7 +428,10 @@
   </div>
 
   <footer>
-    <div>2026 © 6GSTUDIO</div>
+    <div class="footer-meta">
+      <span>2026 © 6GSTUDIO</span>
+      <span class="scroll-cue">SCROLL TO DISCOVER</span>
+    </div>
     <div class="zg-toggle" id="zgToggle">
       <span>ZERO GRAVITY</span>
       <div class="switch"></div>
@@ -451,18 +450,19 @@
       <button class="outline" id="prevBtn">PREVIOUS WORK</button>
       <button id="closeBtn">CLOSE</button>
       <button class="outline" id="nextBtn">NEXT WORK</button>
+      <a href="mailto:contact@example.com">SEND EMAIL</a>
     </div>
   </div>
 
   <script>
     const projects = [
-      { title: "Zack Nani: Adidas Versus", cat: "SOCIAL MEDIA", bg: "linear-gradient(135deg,#ff3b30,#ff9500)", y: -70 },
+      { title: "Zack Nani: Adidas Versus", cat: "SOCIAL MEDIA", bg: "linear-gradient(135deg,#2b8cff,#005bb5)", y: -70 },
       { title: "Yass Encore: En Terrasse", cat: "MUSIC", bg: "linear-gradient(135deg,#1d1d1f,#434343)", y: 55 },
       { title: "Webedia: French Battle", cat: "THUMBNAILS", bg: "linear-gradient(135deg,#007aff,#5ac8fa)", y: -25 },
       { title: "Popcorn: Pop Quiz", cat: "SOCIAL MEDIA", bg: "linear-gradient(135deg,#8e2de2,#4a00e0)", y: 72 },
-      { title: "Karmine Corp: EWC LoL", cat: "CORPORATE", bg: "linear-gradient(135deg,#111,#ff1e56)", y: -65 },
-      { title: "01Net: Oppo Find X9 Ultra", cat: "THUMBNAILS", bg: "linear-gradient(135deg,#d90429,#ef233c)", y: 32 },
-      { title: "La F ft. Seth Gueko", cat: "MUSIC", bg: "linear-gradient(135deg,#0f2027,#2c5364)", y: -50 },
+      { title: "Karmine Corp: EWC LoL 2026", cat: "CORPORATE", bg: "linear-gradient(135deg,#111,#ff1e56)", y: -65 },
+      { title: "01Net: Test Oppo Find X9 Ultra", cat: "THUMBNAILS", bg: "linear-gradient(135deg,#d90429,#ef233c)", y: 32 },
+      { title: "La F ft. Seth Gueko: Comme un Shlass", cat: "MUSIC", bg: "linear-gradient(135deg,#0f2027,#2c5364)", y: -50 },
       { title: "Sasso: Concert Poster", cat: "MUSIC", bg: "linear-gradient(135deg,#232526,#414345)", y: 60 },
       { title: "RD: Paranoïaque", cat: "MUSIC", bg: "linear-gradient(135deg,#590d22,#ff758f)", y: -35 },
       { title: "Kultur: Playlist Été", cat: "LOGOS", bg: "linear-gradient(135deg,#f12711,#f5af19)", y: 45 }
@@ -473,7 +473,7 @@
     const zgToggle = document.getElementById("zgToggle");
     const soundBtn = document.getElementById("soundBtn");
 
-    const radius = Math.min(window.innerWidth * 0.38, 520);
+    let radius = Math.min(window.innerWidth * 0.38, 520);
     const step = 360 / projects.length;
 
     let soundOn = false;
@@ -575,6 +575,10 @@
 
     const baseDrift = -0.09;
     const MAX_SPIN_VELOCITY = 26;
+
+    window.addEventListener("resize", () => {
+      radius = Math.min(window.innerWidth * 0.38, 520);
+    });
 
     window.addEventListener("wheel", (e) => {
       if (document.body.classList.contains("zg-active")) return;
