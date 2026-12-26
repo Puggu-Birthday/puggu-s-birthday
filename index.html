@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio — Interactive Portfolio</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --ink: #0c0c0c;
+      --muted: #666666;
+      --grid: rgba(0, 0, 0, 0.06);
+      --accent: #ff1e56;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      user-select: none;
+    }
+
+    /* Subtle curved grid backdrop */
+    .grid-bg {
+      position: fixed;
+      inset: -10%;
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 140px 140px;
+      transform: perspective(700px) rotateX(8deg) scale(1.05);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Top HUD */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 26px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      z-index: 50;
+      pointer-events: none;
+    }
+    header > * { pointer-events: auto; }
+
+    .brand-clocks {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .logo {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: -0.05em;
+      border: 2px solid var(--ink);
+      padding: 2px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .clocks {
+      display: flex;
+      gap: 18px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .clocks span b { color: var(--ink); font-weight: 700; }
+
+    nav {
+      display: flex;
+      gap: 22px;
+    }
+    nav a {
+      color: var(--ink);
+      text-decoration: none;
+      position: relative;
+      cursor: pointer;
+    }
+    nav a:hover { color: var(--accent); }
+
+    .sound-btn {
+      background: none;
+      border: none;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sound-btn::after {
+      content: "";
+      width: 14px;
+      height: 1px;
+      background: var(--ink);
+      display: inline-block;
+    }
+
+    /* Center Hero Cutout Placeholder */
+    .hero-center {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 5;
+      transition: transform 0.25s ease-out;
+    }
+    .hero-badge {
+      width: 260px;
+      height: 360px;
+      border-radius: 28px;
+      background: linear-gradient(155deg, #111 0%, #2a2a2a 60%, var(--accent) 140%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px;
+      box-shadow: 0 30px 70px rgba(0,0,0,0.18);
+    }
+    .hero-badge small { opacity: 0.7; letter-spacing: 0.1em; font-size: 10px; }
+    .hero-badge h1 { font-size: 32px; line-height: 0.95; letter-spacing: -0.04em; }
+
+    /* Right Filter Menu */
+    .filters {
+      position: fixed;
+      right: 40px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      z-index: 40;
+    }
+    .filter-item {
+      cursor: pointer;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.15s;
+    }
+    .filter-item.active, .filter-item:hover { color: var(--ink); }
+    .filter-item.active::before {
+      content: "▸";
+      font-size: 10px;
+    }
+
+    /* Left Clients Strip */
+    .clients {
+      position: fixed;
+      left: 36px;
+      top: 46%;
+      z-index: 40;
+      pointer-events: none;
+    }
+    .clients p {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .client-logos {
+      display: flex;
+      gap: 20px;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+
+    /* Floating Stage */
+    #stage {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      perspective: 1100px;
+    }
+
+    .card {
+      position: absolute;
+      width: 170px;
+      height: 210px;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: grab;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.16);
+      transform-style: preserve-3d;
+      will-change: transform;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 14px;
+      color: #fff;
+      font-weight: 800;
+      transition: opacity 0.25s ease, box-shadow 0.2s ease;
+    }
+    .card:active { cursor: grabbing; }
+    .card.hidden { opacity: 0; pointer-events: none; }
+    .card:hover { box-shadow: 0 26px 60px rgba(0, 0, 0, 0.28); z-index: 30; }
+    .card span {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      opacity: 0.85;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .card h3 {
+      font-size: 15px;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    /* Bottom HUD */
+    footer {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 26px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      z-index: 50;
+      pointer-events: none;
+    }
+    footer > * { pointer-events: auto; }
+
+    .zg-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .switch {
+      width: 34px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      position: relative;
+      transition: background 0.2s;
+    }
+    .switch::after {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--ink);
+      position: absolute;
+      top: 1.5px;
+      left: 2px;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .zg-toggle.on .switch { background: var(--ink); }
+    .zg-toggle.on .switch::after {
+      transform: translateX(15px);
+      background: #fff;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 20px;
+      padding: 24px;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      width: min(560px, 92vw);
+      height: 360px;
+      border-radius: 16px;
+      color: #fff;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 30px 90px rgba(0,0,0,0.2);
+    }
+    .modal-controls {
+      display: flex;
+      gap: 14px;
+    }
+    .modal-controls button {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .modal-controls button.outline {
+      background: transparent;
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+    }
+
+    @media (max-width: 768px) {
+      .clocks, .clients { display: none; }
+      .filters { right: 16px; }
+      .card { width: 130px; height: 160px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+
+  <header>
+    <div class="brand-clocks">
+      <div class="logo" id="resetBtn">STUDIO</div>
+      <div class="clocks">
+        <span>PARIS (FR) <b id="clock-paris">--:--</b></span>
+        <span>SEOUL (SK) <b id="clock-seoul">--:--</b></span>
+      </div>
+    </div>
+    <nav>
+      <a href="#works">WORKS</a>
+      <a href="#about">ABOUT</a>
+      <a href="#clients">CLIENTS</a>
+      <a href="#contact">CONTACT</a>
+    </nav>
+    <button class="sound-btn" id="soundBtn">SOUND OFF</button>
+  </header>
+
+  <div class="hero-center" id="hero">
+    <div class="hero-badge">
+      <small>CREATIVE LAB — 2026</small>
+      <h1>REPLACE WITH<br>YOUR CUTOUT<br>PHOTO</h1>
+      <small>DRAG CARDS IN ZERO-G</small>
+    </div>
+  </div>
+
+  <aside class="clients">
+    <p>SELECTED CLIENTS</p>
+    <div class="client-logos">
+      <span>ALPHA</span>
+      <span>NOVA</span>
+      <span>KINETIC</span>
+    </div>
+  </aside>
+
+  <aside class="filters" id="filters">
+    <div class="filter-item active" data-cat="ALL">FEATURED WORK</div>
+    <div class="filter-item" data-cat="SOCIAL MEDIA">SOCIAL MEDIA</div>
+    <div class="filter-item" data-cat="THUMBNAILS">THUMBNAILS</div>
+    <div class="filter-item" data-cat="MUSIC">MUSIC</div>
+    <div class="filter-item" data-cat="CORPORATE">CORPORATE</div>
+    <div class="filter-item" data-cat="LOGOS">LOGOS</div>
+  </aside>
+
+  <main id="stage"></main>
+
+  <footer>
+    <div>2026 © YOUR STUDIO</div>
+    <div class="zg-toggle" id="zgToggle">
+      <span>ZERO GRAVITY</span>
+      <div class="switch"></div>
+    </div>
+  </footer>
+
+  <div class="modal" id="modal">
+    <div class="modal-box" id="modalBox">
+      <small id="modalCat"></small>
+      <div>
+        <h2 id="modalTitle" style="font-size: 32px; letter-spacing: -0.03em; margin-bottom: 8px;"></h2>
+        <p style="opacity: 0.85; font-size: 14px;">Replace this card with your own image (<code>background-image: url(...)</code>), video, or project breakdown.</p>
+      </div>
+    </div>
+    <div class="modal-controls">
+      <button class="outline" id="prevBtn">PREVIOUS WORK</button>
+      <button id="closeBtn">CLOSE</button>
+      <button class="outline" id="nextBtn">NEXT WORK</button>
+    </div>
+  </div>
+
+  <script>
+    // 1. Replace with your own projects & image URLs
+    const projects = [
+      { title: "Campaign Alpha", cat: "SOCIAL MEDIA", bg: "linear-gradient(135deg,#ff3b30,#ff9500)", x: 0.14, y: 0.14, r: -7 },
+      { title: "Event Poster 01", cat: "THUMBNAILS", bg: "linear-gradient(135deg,#1d1d1f,#434343)", x: 0.72, y: 0.10, r: 6 },
+      { title: "Launch Key Visual", cat: "CORPORATE", bg: "linear-gradient(135deg,#007aff,#5ac8fa)", x: 0.30, y: 0.16, r: -3 },
+      { title: "Night Session Vol.2", cat: "MUSIC", bg: "linear-gradient(135deg,#8e2de2,#4a00e0)", x: 0.16, y: 0.68, r: 8 },
+      { title: "Brand Mark Study", cat: "LOGOS", bg: "linear-gradient(135deg,#111,#ff1e56)", x: 0.73, y: 0.66, r: -6 },
+      { title: "Live Stream Pack", cat: "THUMBNAILS", bg: "linear-gradient(135deg,#0f2027,#2c5364)", x: 0.62, y: 0.34, r: 5 },
+      { title: "Monochrome Drop", cat: "MUSIC", bg: "linear-gradient(135deg,#232526,#414345)", x: 0.30, y: 0.58, r: -5 },
+      { title: "Summer Playlist", cat: "SOCIAL MEDIA", bg: "linear-gradient(135deg,#f12711,#f5af19)", x: 0.53, y: 0.72, r: 4 }
+    ];
+
+    const stage = document.getElementById("stage");
+    const hero = document.getElementById("hero");
+    const zgToggle = document.getElementById("zgToggle");
+    const soundBtn = document.getElementById("soundBtn");
+
+    let zeroGravity = false;
+    let soundOn = false;
+    let audioCtx = null;
+    let mouse = { x: 0, y: 0 };
+    let activeIndex = 0;
+
+    // 2. Minimal Web Audio Blip
+    function beep(freq = 440, dur = 0.04) {
+      if (!soundOn) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.frequency.value = freq;
+      osc.type = "triangle";
+      gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    }
+
+    soundBtn.addEventListener("click", () => {
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? "SOUND ON" : "SOUND OFF";
+      if (soundOn) beep(620, 0.08);
+    });
+
+    // 3. Dual Clocks
+    function updateClocks() {
+      const now = new Date();
+      const fmt = (tz) => now.toLocaleTimeString("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" });
+      document.getElementById("clock-paris").textContent = fmt("Europe/Paris");
+      document.getElementById("clock-seoul").textContent = fmt("Asia/Seoul");
+    }
+    updateClocks();
+    setInterval(updateClocks, 15000);
+
+    // 4. Create Cards & Physics State
+    const cards = projects.map((p, i) => {
+      const el = document.createElement("div");
+      el.className = "card";
+      el.style.background = p.bg;
+      el.innerHTML = `<span>${p.cat}</span><h3>${p.title}</h3>`;
+      stage.appendChild(el);
+
+      const state = {
+        el, ...p, index: i,
+        px: p.x * window.innerWidth,
+        py: p.y * window.innerHeight,
+        vx: (Math.random() - 0.5) * 2.2,
+        vy: (Math.random() - 0.5) * 2.2,
+        angle: p.r,
+        vAngle: (Math.random() - 0.5) * 0.4,
+        dragging: false,
+        dragMoved: false,
+        ox: 0, oy: 0
+      };
+
+      el.addEventListener("mouseenter", () => beep(520, 0.03));
+
+      el.addEventListener("pointerdown", (e) => {
+        state.dragging = true;
+        state.dragMoved = false;
+        state.ox = e.clientX - state.px;
+        state.oy = e.clientY - state.py;
+        el.setPointerCapture(e.pointerId);
+      });
+
+      el.addEventListener("pointermove", (e) => {
+        if (!state.dragging) return;
+        const nx = e.clientX - state.ox;
+        const ny = e.clientY - state.oy;
+        state.vx = (nx - state.px) * 0.45;
+        state.vy = (ny - state.py) * 0.45;
+        if (Math.hypot(state.vx, state.vy) > 1.5) state.dragMoved = true;
+        state.px = nx;
+        state.py = ny;
+      });
+
+      el.addEventListener("pointerup", () => {
+        if (state.dragging && !state.dragMoved) openModal(state.index);
+        state.dragging = false;
+      });
+
+      return state;
+    });
+
+    // 5. Mouse Parallax
+    window.addEventListener("pointermove", (e) => {
+      mouse.x = (e.clientX / window.innerWidth - 0.5) * 2;
+      mouse.y = (e.clientY / window.innerHeight - 0.5) * 2;
+      hero.style.transform = `translate3d(${mouse.x * -18}px, ${mouse.y * -14}px, 0)`;
+    });
+
+    // 6. Zero Gravity Toggle
+    zgToggle.addEventListener("click", () => {
+      zeroGravity = !zeroGravity;
+      zgToggle.classList.toggle("on", zeroGravity);
+      beep(zeroGravity ? 780 : 320, 0.09);
+      if (zeroGravity) {
+        cards.forEach((c) => {
+          c.vx = (Math.random() - 0.5) * 5;
+          c.vy = (Math.random() - 0.5) * 5;
+          c.vAngle = (Math.random() - 0.5) * 0.8;
+        });
+      }
+    });
+
+    // 7. Category Filtering
+    document.querySelectorAll(".filter-item").forEach((item) => {
+      item.addEventListener("click", () => {
+        document.querySelectorAll(".filter-item").forEach((f) => f.classList.remove("active"));
+        item.classList.add("active");
+        const cat = item.dataset.cat;
+        beep(660, 0.04);
+        cards.forEach((c) => {
+          c.el.classList.toggle("hidden", cat !== "ALL" && c.cat !== cat);
+        });
+      });
+    });
+
+    // 8. Reset layout
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      zeroGravity = false;
+      zgToggle.classList.remove("on");
+      cards.forEach((c) => {
+        c.px = c.x * window.innerWidth;
+        c.py = c.y * window.innerHeight;
+        c.angle = c.r;
+      });
+      beep(420, 0.06);
+    });
+
+    // 9. Modal Preview
+    const modal = document.getElementById("modal");
+    const modalBox = document.getElementById("modalBox");
+    const modalCat = document.getElementById("modalCat");
+    const modalTitle = document.getElementById("modalTitle");
+
+    function openModal(idx) {
+      activeIndex = (idx + projects.length) % projects.length;
+      const p = projects[activeIndex];
+      modalBox.style.background = p.bg;
+      modalCat.textContent = p.cat;
+      modalTitle.textContent = p.title;
+      modal.classList.add("open");
+      beep(700, 0.06);
+    }
+
+    document.getElementById("closeBtn").onclick = () => modal.classList.remove("open");
+    document.getElementById("prevBtn").onclick = () => openModal(activeIndex - 1);
+    document.getElementById("nextBtn").onclick = () => openModal(activeIndex + 1);
+
+    // 10. Animation Loop
+    function tick() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      cards.forEach((c, i) => {
+        const cw = c.el.offsetWidth || 170;
+        const ch = c.el.offsetHeight || 210;
+
+        if (!c.dragging) {
+          if (zeroGravity) {
+            c.px += c.vx;
+            c.py += c.vy;
+            c.angle += c.vAngle;
+            if (c.px < 0 || c.px > w - cw) { c.vx *= -0.96; c.px = Math.max(0, Math.min(w - cw, c.px)); beep(220, 0.02); }
+            if (c.py < 0 || c.py > h - ch) { c.vy *= -0.96; c.py = Math.max(0, Math.min(h - ch, c.py)); beep(220, 0.02); }
+          } else {
+            const targetX = c.x * w + mouse.x * (14 + (i % 4) * 7);
+            const targetY = c.y * h + mouse.y * (12 + (i % 3) * 6);
+            c.px += (targetX - c.px) * 0.08;
+            c.py += (targetY - c.py) * 0.08;
+            c.angle += (c.r - c.angle) * 0.08;
+          }
+        }
+
+        const rx = zeroGravity ? 0 : mouse.y * -10;
+        const ry = zeroGravity ? 0 : mouse.x * 12;
+        c.el.style.transform = `translate3d(${c.px}px, ${c.py}px, 0) rotate(${c.angle}deg) rotateX(${rx}deg) rotateY(${ry}deg)`;
+      });
+
+      requestAnimationFrame(tick);
+    }
+    tick();
+  </script>
+</body>
+</html>
