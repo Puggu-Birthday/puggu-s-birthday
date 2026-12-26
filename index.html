@@ -215,14 +215,14 @@
     }
     .modal.open { display: flex; }
     .modal-box {
-      width: min(540px, 92vw); min-height: 340px; border-radius: 16px; color: #fff;
+      width: min(560px, 92vw); min-height: 360px; border-radius: 16px; color: #fff;
       padding: 30px; display: flex; flex-direction: column; justify-content: space-between;
       background-size: cover; background-position: center;
       box-shadow: 0 30px 80px rgba(0,0,0,0.22); position: relative; overflow: hidden;
     }
     .modal-box::before {
       content: ""; position: absolute; inset: 0;
-      background: linear-gradient(to top, rgba(15, 8, 12, 0.82), rgba(15, 8, 12, 0.24));
+      background: linear-gradient(to top, rgba(15, 8, 12, 0.84), rgba(15, 8, 12, 0.28));
       pointer-events: none;
     }
     .modal-box > * { position: relative; z-index: 1; }
@@ -231,7 +231,7 @@
       border: 1px solid rgba(255,255,255,0.45); background: rgba(0,0,0,0.42);
       color: #fff; padding: 10px 12px; font: inherit; font-size: 13px; line-height: 1.5;
     }
-    .modal-textarea { min-height: 86px; resize: vertical; }
+    .modal-textarea { min-height: 92px; resize: vertical; }
 
     .letter-modal-card {
       width: min(720px, 94vw); max-height: 78vh; border-radius: 20px;
@@ -356,7 +356,7 @@
       </div>
       <div>
         <h2 id="modalTitle" style="font-size: 28px; letter-spacing: -0.03em; margin-bottom: 8px;"></h2>
-        <p id="modalNote" style="opacity: 0.96; font-size: 14px; line-height: 1.55;"></p>
+        <p id="modalNote" style="opacity: 0.96; font-size: 14px; line-height: 1.6;"></p>
         <textarea id="modalNoteInput" class="modal-textarea" hidden placeholder="Write a note for Puggu..."></textarea>
         <input id="modalPhotoInput" class="modal-input" type="url" hidden placeholder="Optional photo URL (e.g. ./assets/photo1.jpg or https://...)" />
       </div>
@@ -405,7 +405,7 @@
 
   <script>
     const TOGETHER_SINCE = "2025-01-01";
-    const STORAGE_KEY = "puggu_dreams_v3";
+    const STORAGE_KEY = "puggu_dreams_v4";
     const savedData = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
     const previewMode = new URLSearchParams(location.search).get("preview") === "1";
 
@@ -458,16 +458,96 @@
     setInterval(updateGifts, 1000);
 
     const memories = [
-      { title: "Future Dr. Puggu", cat: "NEET", date: "Today & Ahead", note: "Every revision sheet and mock test is building the doctor you are meant to be.", bg: "linear-gradient(135deg,#e11d48,#ff758f)", photo: "", y: -70 },
-      { title: "White Coat Moment", cat: "MILESTONES", date: "Future Goal", note: "Seeing your name with Dr. in front of it will make everyone in our family tear up with pride.", bg: "linear-gradient(135deg,#590d22,#c9184a)", photo: "", y: 55 },
-      { title: "Future NGO Plan", cat: "NGO", date: "Planning Together", note: "Our dream to open an NGO with clinics, care kits, and hope for families who need your warmth most.", bg: "linear-gradient(135deg,#f7971e,#ffd200)", photo: "", y: -25 },
-      { title: "Three Kids Someday", cat: "FAMILY", date: "Future Dream", note: "Dreaming of having three children in our future home with your laugh and your kindness.", bg: "linear-gradient(135deg,#ff5e62,#ff9966)", photo: "", y: 72 },
-      { title: "Parents Under One Roof", cat: "FAMILY", date: "Forever Home", note: "Morning tea with both sets of parents, safe, respected, and deeply cared for.", bg: "linear-gradient(135deg,#8e2de2,#4a00e0)", photo: "", y: -65 },
-      { title: "Quiet Sundays Together", cat: "US", date: "Always", note: "No rush, no misunderstandings, just holding hands and choosing patience.", bg: "linear-gradient(135deg,#0f2027,#2c5364)", photo: "", y: 32 },
-      { title: "After Tough Mock Tests", cat: "NEET", date: "Resilience", note: "Even on tired days, your discipline inspires me more than you know.", bg: "linear-gradient(135deg,#3a1c71,#d76d77)", photo: "", y: -50 },
-      { title: "First NGO Camp", cat: "NGO", date: "Future Milestone", note: "Standing side by side when we open our NGO, turning compassion into real action.", bg: "linear-gradient(135deg,#d90429,#ff758f)", photo: "", y: 60 },
-      { title: "Our Dream Courtyard", cat: "MILESTONES", date: "Someday", note: "Warm lights, books on the table, school bags by the door, and peace.", bg: "linear-gradient(135deg,#f12711,#f5af19)", y: -35 },
-      { title: "Still My Favorite Person", cat: "US", date: "Birthday 2026", note: "Thank you for staying, growing, and letting me love you better every day.", bg: "linear-gradient(135deg,#1d1d1f,#e11d48)", y: 45 }
+      {
+        title: "Future Dr. Puggu",
+        cat: "NEET",
+        date: "Countdown On",
+        note: "Happy birthday, Puggu! Every day brings you closer to your white coat, your future NGO, and our dream home. Keep going one chapter at a time. Each mock test, late night, and quiet smile counts. I am so proud of you, and I cannot wait to celebrate every milestone ahead.",
+        bg: "linear-gradient(135deg,#e11d48,#ff758f)",
+        photo: "",
+        y: -70
+      },
+      {
+        title: "White Coat Moment",
+        cat: "MILESTONES",
+        date: "Counting Down",
+        note: "One step closer to Doctor Puggu! Do not let one tough score shake your confidence. Every page you read today builds your future clinic and makes our family prouder. Keep counting down the days with hope, because your hard work is already paying off and your best days are coming.",
+        bg: "linear-gradient(135deg,#590d22,#c9184a)",
+        photo: "",
+        y: 55
+      },
+      {
+        title: "Future NGO Plan",
+        cat: "NGO",
+        date: "Planning Together",
+        note: "Look how far you have come, my love! Today is a countdown to the day people call you Doctor with respect. Take a deep breath, stay calm, and trust your memory. You have the heart to heal people, and I am right here cheering for every single hour you put in.",
+        bg: "linear-gradient(135deg,#f7971e,#ffd200)",
+        photo: "",
+        y: -25
+      },
+      {
+        title: "Three Kids Someday",
+        cat: "FAMILY",
+        date: "Future Dream",
+        note: "Happy birthday to my favorite fighter! Every revision sheet is one brick in our future NGO and our happy life. You do not need to finish everything today, just keep moving forward. Count down the days with a smile because your dream is closer than it feels.",
+        bg: "linear-gradient(135deg,#ff5e62,#ff9966)",
+        photo: "",
+        y: 72
+      },
+      {
+        title: "Parents Under One Roof",
+        cat: "FAMILY",
+        date: "Forever Home",
+        note: "Celebrating you today, Puggu! Soon you will wear that white coat and help families who need your care. Keep going even when you feel tired. Every small win counts in this countdown, and I am always proud of the brave, kind woman you are becoming.",
+        bg: "linear-gradient(135deg,#8e2de2,#4a00e0)",
+        photo: "",
+        y: -65
+      },
+      {
+        title: "Quiet Sundays Together",
+        cat: "US",
+        date: "Step By Step",
+        note: "A little closer to your big day! Our future NGO, our parents smiling under one roof, and three kids someday all start with your focus right now. Keep studying at your pace, rest when you need to, and remember I believe in you every single day.",
+        bg: "linear-gradient(135deg,#0f2027,#2c5364)",
+        photo: "",
+        y: 32
+      },
+      {
+        title: "After Tough Mock Tests",
+        cat: "NEET",
+        date: "Keep Going",
+        note: "Happy birthday, sweetheart! Counting down to your results feels exciting because I already know your grit. Bad mock tests cannot erase your brain or your calling. Smile through the grind, protect your peace, and know that every hour you spend today is shaping a bright tomorrow.",
+        bg: "linear-gradient(135deg,#3a1c71,#d76d77)",
+        photo: "",
+        y: -50
+      },
+      {
+        title: "First NGO Camp",
+        cat: "NGO",
+        date: "Future Goal",
+        note: "Here is to your strength, Puggu! Each day on the clock brings us closer to your medical degree and the real help our future NGO will bring. Stay steady, stay kind to yourself, and keep turning pages. I am celebrating you today and cheering for every mile ahead.",
+        bg: "linear-gradient(135deg,#d90429,#ff758f)",
+        photo: "",
+        y: 60
+      },
+      {
+        title: "Our Dream Courtyard",
+        cat: "MILESTONES",
+        date: "Almost There",
+        note: "You are doing better than you think! Every quiet study hour is a countdown to a prouder, calmer future for us. Keep your head up when the syllabus feels heavy. I love your heart, I respect your effort, and I cannot wait to clap loudest when you win.",
+        bg: "linear-gradient(135deg,#f12711,#f5af19)",
+        photo: "",
+        y: -35
+      },
+      {
+        title: "Still My Favorite Person",
+        cat: "US",
+        date: "Birthday 2026",
+        note: "Happy birthday, my love! One more day closer to Doctor Puggu, our future NGO, and the joyful life we are planning together. Keep trusting your steps, enjoy small treats along the way, and remember you are never alone in this race. Today we celebrate you.",
+        bg: "linear-gradient(135deg,#1d1d1f,#e11d48)",
+        photo: "",
+        y: 45
+      }
     ];
 
     function getMemoryView(idx) {
