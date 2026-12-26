@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Studio — Interactive Portfolio</title>
+  <title>6G Studio Clone — 3D Cylindrical Slow-Mo & Zero-Gravity</title>
   <style>
     :root {
       --bg: #ffffff;
-      --ink: #0c0c0c;
+      --ink: #0d0d0d;
       --muted: #666666;
-      --grid: rgba(0, 0, 0, 0.06);
+      --grid: rgba(0, 0, 0, 0.065);
       --accent: #ff1e56;
     }
 
@@ -28,14 +28,35 @@
     /* Subtle curved grid backdrop */
     .grid-bg {
       position: fixed;
-      inset: -10%;
+      inset: -12%;
       background-image:
         linear-gradient(to right, var(--grid) 1px, transparent 1px),
         linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
-      background-size: 140px 140px;
-      transform: perspective(700px) rotateX(8deg) scale(1.05);
+      background-size: 136px 136px;
+      transform: perspective(760px) rotateX(10deg) scale(1.06);
       pointer-events: none;
       z-index: 0;
+    }
+
+    /* Edge radial blur vignettes to mimic top/bottom melt */
+    .edge-blur-top, .edge-blur-bottom {
+      position: fixed;
+      left: 0; right: 0;
+      height: 86px;
+      pointer-events: none;
+      z-index: 35;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .edge-blur-top {
+      top: 0;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+    }
+    .edge-blur-bottom {
+      bottom: 0;
+      mask-image: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
     }
 
     /* Top HUD */
@@ -47,9 +68,9 @@
       align-items: center;
       padding: 18px 26px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       letter-spacing: 0.06em;
-      z-index: 50;
+      z-index: 60;
       pointer-events: none;
     }
     header > * { pointer-events: auto; }
@@ -57,16 +78,17 @@
     .brand-clocks {
       display: flex;
       align-items: center;
-      gap: 28px;
+      gap: 24px;
     }
     .logo {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 900;
       letter-spacing: -0.05em;
       border: 2px solid var(--ink);
-      padding: 2px 10px;
+      padding: 2px 11px;
       border-radius: 999px;
       cursor: pointer;
+      background: rgba(255,255,255,0.85);
     }
     .clocks {
       display: flex;
@@ -74,36 +96,39 @@
       color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
-    .clocks span b { color: var(--ink); font-weight: 700; }
+    .clocks span b { color: var(--ink); }
 
     nav {
       display: flex;
       gap: 22px;
+      background: rgba(255,255,255,0.75);
+      padding: 4px 10px;
+      border-radius: 999px;
     }
     nav a {
       color: var(--ink);
       text-decoration: none;
-      position: relative;
       cursor: pointer;
     }
     nav a:hover { color: var(--accent); }
 
     .sound-btn {
-      background: none;
+      background: rgba(255,255,255,0.85);
       border: none;
       font: inherit;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 8px;
+      padding: 4px 8px;
+      border-radius: 999px;
     }
     .sound-btn::after {
       content: "";
       width: 14px;
-      height: 1px;
+      height: 1.5px;
       background: var(--ink);
-      display: inline-block;
     }
 
     /* Center Hero Cutout Placeholder */
@@ -114,116 +139,136 @@
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      z-index: 5;
-      transition: transform 0.25s ease-out;
+      z-index: 20;
+      transition: opacity 0.25s ease;
     }
-    .hero-badge {
-      width: 260px;
-      height: 360px;
-      border-radius: 28px;
-      background: linear-gradient(155deg, #111 0%, #2a2a2a 60%, var(--accent) 140%);
+    .hero-center.hidden { opacity: 0; }
+    .hero-cutout {
+      width: 250px;
+      height: 350px;
+      border-radius: 26px;
+      background: linear-gradient(160deg, #121212 0%, #262626 62%, var(--accent) 145%);
       color: #fff;
+      padding: 22px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 24px;
-      box-shadow: 0 30px 70px rgba(0,0,0,0.18);
+      box-shadow: 0 30px 70px rgba(0,0,0,0.22);
     }
-    .hero-badge small { opacity: 0.7; letter-spacing: 0.1em; font-size: 10px; }
-    .hero-badge h1 { font-size: 32px; line-height: 0.95; letter-spacing: -0.04em; }
+    .hero-cutout small { font-size: 10px; letter-spacing: 0.1em; opacity: 0.75; }
+    .hero-cutout h1 { font-size: 30px; line-height: 0.96; letter-spacing: -0.04em; }
 
-    /* Right Filter Menu */
+    /* Left Clients Strip */
+    .clients {
+      position: fixed;
+      left: 34px;
+      top: 47%;
+      z-index: 50;
+      pointer-events: none;
+    }
+    .clients p {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .client-logos {
+      display: flex;
+      gap: 18px;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+
+    /* Right Filter Sidebar */
     .filters {
       position: fixed;
-      right: 40px;
+      right: 34px;
       top: 50%;
       transform: translateY(-50%);
       display: flex;
       flex-direction: column;
       gap: 8px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       letter-spacing: 0.05em;
-      z-index: 40;
+      z-index: 50;
     }
     .filter-item {
       cursor: pointer;
       color: var(--muted);
       display: flex;
       align-items: center;
-      gap: 8px;
-      transition: color 0.15s;
+      gap: 6px;
+      background: rgba(255,255,255,0.7);
+      padding: 2px 6px;
+      border-radius: 4px;
     }
     .filter-item.active, .filter-item:hover { color: var(--ink); }
-    .filter-item.active::before {
-      content: "▸";
-      font-size: 10px;
-    }
+    .filter-item.active::before { content: "▸"; font-size: 10px; }
 
-    /* Left Clients Strip */
-    .clients {
-      position: fixed;
-      left: 36px;
-      top: 46%;
-      z-index: 40;
-      pointer-events: none;
-    }
-    .clients p {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-    .client-logos {
-      display: flex;
-      gap: 20px;
-      font-size: 14px;
-      font-weight: 900;
-      letter-spacing: -0.03em;
-    }
-
-    /* Floating Stage */
-    #stage {
+    /* 3D Cylindrical Stage */
+    .scene {
       position: fixed;
       inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1380px;
       z-index: 15;
-      perspective: 1100px;
+      cursor: grab;
+    }
+    .scene:active { cursor: grabbing; }
+    .scene.zero-g { perspective: none; cursor: default; }
+
+    .cylinder {
+      position: relative;
+      width: 200px;
+      height: 255px;
+      transform-style: preserve-3d;
+      will-change: transform;
     }
 
     .card {
       position: absolute;
-      width: 170px;
-      height: 210px;
-      border-radius: 10px;
-      overflow: hidden;
-      cursor: grab;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.16);
-      transform-style: preserve-3d;
-      will-change: transform;
+      width: 200px;
+      height: 255px;
+      border-radius: 12px;
+      padding: 16px;
+      color: #fff;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      padding: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+      backface-visibility: visible;
+      transform-style: preserve-3d;
+      will-change: transform, filter, opacity;
+      cursor: pointer;
+    }
+    .card.filtered-out { opacity: 0.14; pointer-events: none; }
+    .card small { font-size: 10px; letter-spacing: 0.09em; opacity: 0.85; text-transform: uppercase; }
+    .card h3 { font-size: 17px; line-height: 1.05; letter-spacing: -0.02em; margin-top: 3px; }
+
+    /* Zero-G Floating Layer */
+    .zg-card {
+      position: fixed;
+      width: 175px;
+      height: 215px;
+      border-radius: 12px;
+      padding: 15px;
       color: #fff;
-      font-weight: 800;
-      transition: opacity 0.25s ease, box-shadow 0.2s ease;
+      display: none;
+      flex-direction: column;
+      justify-content: flex-end;
+      box-shadow: 0 18px 42px rgba(0,0,0,0.22);
+      cursor: grab;
+      z-index: 25;
+      will-change: transform;
     }
-    .card:active { cursor: grabbing; }
-    .card.hidden { opacity: 0; pointer-events: none; }
-    .card:hover { box-shadow: 0 26px 60px rgba(0, 0, 0, 0.28); z-index: 30; }
-    .card span {
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      opacity: 0.85;
-      text-transform: uppercase;
-      margin-bottom: 3px;
-    }
-    .card h3 {
-      font-size: 15px;
-      line-height: 1.05;
-      letter-spacing: -0.02em;
-    }
+    .zg-card:active { cursor: grabbing; }
+    body.zg-active .scene { display: none; }
+    body.zg-active .zg-card { display: flex; }
 
     /* Bottom HUD */
     footer {
@@ -234,9 +279,9 @@
       align-items: center;
       padding: 18px 26px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       letter-spacing: 0.06em;
-      z-index: 50;
+      z-index: 60;
       pointer-events: none;
     }
     footer > * { pointer-events: auto; }
@@ -246,6 +291,9 @@
       align-items: center;
       gap: 10px;
       cursor: pointer;
+      background: rgba(255,255,255,0.85);
+      padding: 4px 10px;
+      border-radius: 999px;
     }
     .switch {
       width: 34px;
@@ -266,8 +314,8 @@
       left: 2px;
       transition: transform 0.2s, background 0.2s;
     }
-    .zg-toggle.on .switch { background: var(--ink); }
-    .zg-toggle.on .switch::after {
+    body.zg-active .switch { background: var(--ink); }
+    body.zg-active .switch::after {
       transform: translateX(15px);
       background: #fff;
     }
@@ -276,90 +324,89 @@
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255,255,255,0.92);
       backdrop-filter: blur(8px);
       z-index: 100;
       display: none;
       align-items: center;
       justify-content: center;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
       padding: 24px;
     }
     .modal.open { display: flex; }
     .modal-box {
-      width: min(560px, 92vw);
-      height: 360px;
+      width: min(540px, 92vw);
+      height: 340px;
       border-radius: 16px;
       color: #fff;
-      padding: 32px;
+      padding: 30px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      box-shadow: 0 30px 90px rgba(0,0,0,0.2);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.22);
     }
-    .modal-controls {
-      display: flex;
-      gap: 14px;
-    }
-    .modal-controls button {
+    .modal-actions { display: flex; gap: 12px; }
+    .modal-actions button {
       background: var(--ink);
       color: #fff;
       border: none;
       padding: 10px 18px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
       border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
       cursor: pointer;
     }
-    .modal-controls button.outline {
+    .modal-actions button.outline {
       background: transparent;
       color: var(--ink);
       border: 1.5px solid var(--ink);
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 780px) {
       .clocks, .clients { display: none; }
-      .filters { right: 16px; }
-      .card { width: 130px; height: 160px; }
+      .filters { right: 14px; }
+      .hero-cutout { width: 190px; height: 270px; }
     }
   </style>
 </head>
 <body>
   <div class="grid-bg"></div>
+  <div class="edge-blur-top"></div>
+  <div class="edge-blur-bottom"></div>
 
   <header>
     <div class="brand-clocks">
-      <div class="logo" id="resetBtn">STUDIO</div>
+      <div class="logo" id="resetBtn">6G</div>
       <div class="clocks">
         <span>PARIS (FR) <b id="clock-paris">--:--</b></span>
         <span>SEOUL (SK) <b id="clock-seoul">--:--</b></span>
       </div>
     </div>
     <nav>
-      <a href="#works">WORKS</a>
-      <a href="#about">ABOUT</a>
-      <a href="#clients">CLIENTS</a>
-      <a href="#contact">CONTACT</a>
+      <a href="#works" id="navWorks">WORKS</a>
+      <a href="#about" id="navAbout">ABOUT</a>
+      <a href="#clients" id="navClients">CLIENTS</a>
+      <a href="#contact" id="navContact">CONTACT</a>
     </nav>
     <button class="sound-btn" id="soundBtn">SOUND OFF</button>
   </header>
 
   <div class="hero-center" id="hero">
-    <div class="hero-badge">
-      <small>CREATIVE LAB — 2026</small>
+    <div class="hero-cutout">
+      <small>BRANDING & SOCIAL</small>
       <h1>REPLACE WITH<br>YOUR CUTOUT<br>PHOTO</h1>
-      <small>DRAG CARDS IN ZERO-G</small>
+      <small>SCROLL TO ACCELERATE</small>
     </div>
   </div>
 
   <aside class="clients">
-    <p>SELECTED CLIENTS</p>
+    <p>MY CLIENTS INCLUDE</p>
     <div class="client-logos">
-      <span>ALPHA</span>
-      <span>NOVA</span>
-      <span>KINETIC</span>
+      <span>UBISOFT</span>
+      <span>KARMINE CORP</span>
+      <span>POPCORN</span>
     </div>
   </aside>
 
@@ -372,10 +419,12 @@
     <div class="filter-item" data-cat="LOGOS">LOGOS</div>
   </aside>
 
-  <main id="stage"></main>
+  <div class="scene" id="scene">
+    <div class="cylinder" id="cylinder"></div>
+  </div>
 
   <footer>
-    <div>2026 © YOUR STUDIO</div>
+    <div>2026 © 6GSTUDIO</div>
     <div class="zg-toggle" id="zgToggle">
       <span>ZERO GRAVITY</span>
       <div class="switch"></div>
@@ -386,11 +435,11 @@
     <div class="modal-box" id="modalBox">
       <small id="modalCat"></small>
       <div>
-        <h2 id="modalTitle" style="font-size: 32px; letter-spacing: -0.03em; margin-bottom: 8px;"></h2>
-        <p style="opacity: 0.85; font-size: 14px;">Replace this card with your own image (<code>background-image: url(...)</code>), video, or project breakdown.</p>
+        <h2 id="modalTitle" style="font-size: 30px; letter-spacing: -0.03em; margin-bottom: 8px;"></h2>
+        <p style="opacity: 0.85; font-size: 14px;">Swap <code>bg</code> in <code>projects</code> with <code>url('your-work.webp') center/cover no-repeat</code>.</p>
       </div>
     </div>
-    <div class="modal-controls">
+    <div class="modal-actions">
       <button class="outline" id="prevBtn">PREVIOUS WORK</button>
       <button id="closeBtn">CLOSE</button>
       <button class="outline" id="nextBtn">NEXT WORK</button>
@@ -398,38 +447,42 @@
   </div>
 
   <script>
-    // 1. Replace with your own projects & image URLs
     const projects = [
-      { title: "Campaign Alpha", cat: "SOCIAL MEDIA", bg: "linear-gradient(135deg,#ff3b30,#ff9500)", x: 0.14, y: 0.14, r: -7 },
-      { title: "Event Poster 01", cat: "THUMBNAILS", bg: "linear-gradient(135deg,#1d1d1f,#434343)", x: 0.72, y: 0.10, r: 6 },
-      { title: "Launch Key Visual", cat: "CORPORATE", bg: "linear-gradient(135deg,#007aff,#5ac8fa)", x: 0.30, y: 0.16, r: -3 },
-      { title: "Night Session Vol.2", cat: "MUSIC", bg: "linear-gradient(135deg,#8e2de2,#4a00e0)", x: 0.16, y: 0.68, r: 8 },
-      { title: "Brand Mark Study", cat: "LOGOS", bg: "linear-gradient(135deg,#111,#ff1e56)", x: 0.73, y: 0.66, r: -6 },
-      { title: "Live Stream Pack", cat: "THUMBNAILS", bg: "linear-gradient(135deg,#0f2027,#2c5364)", x: 0.62, y: 0.34, r: 5 },
-      { title: "Monochrome Drop", cat: "MUSIC", bg: "linear-gradient(135deg,#232526,#414345)", x: 0.30, y: 0.58, r: -5 },
-      { title: "Summer Playlist", cat: "SOCIAL MEDIA", bg: "linear-gradient(135deg,#f12711,#f5af19)", x: 0.53, y: 0.72, r: 4 }
+      { title: "Zack Nani: Adidas Versus", cat: "SOCIAL MEDIA", bg: "linear-gradient(135deg,#ff3b30,#ff9500)", y: -70 },
+      { title: "Yass Encore: En Terrasse", cat: "MUSIC", bg: "linear-gradient(135deg,#1d1d1f,#434343)", y: 55 },
+      { title: "Webedia: French Battle", cat: "THUMBNAILS", bg: "linear-gradient(135deg,#007aff,#5ac8fa)", y: -25 },
+      { title: "Popcorn: Pop Quiz", cat: "SOCIAL MEDIA", bg: "linear-gradient(135deg,#8e2de2,#4a00e0)", y: 72 },
+      { title: "Karmine Corp: EWC LoL", cat: "CORPORATE", bg: "linear-gradient(135deg,#111,#ff1e56)", y: -65 },
+      { title: "01Net: Oppo Find X9 Ultra", cat: "THUMBNAILS", bg: "linear-gradient(135deg,#d90429,#ef233c)", y: 32 },
+      { title: "La F ft. Seth Gueko", cat: "MUSIC", bg: "linear-gradient(135deg,#0f2027,#2c5364)", y: -50 },
+      { title: "Sasso: Concert Poster", cat: "MUSIC", bg: "linear-gradient(135deg,#232526,#414345)", y: 60 },
+      { title: "RD: Paranoïaque", cat: "MUSIC", bg: "linear-gradient(135deg,#590d22,#ff758f)", y: -35 },
+      { title: "Kultur: Playlist Été", cat: "LOGOS", bg: "linear-gradient(135deg,#f12711,#f5af19)", y: 45 }
     ];
 
-    const stage = document.getElementById("stage");
-    const hero = document.getElementById("hero");
+    const cylinder = document.getElementById("cylinder");
+    const scene = document.getElementById("scene");
     const zgToggle = document.getElementById("zgToggle");
     const soundBtn = document.getElementById("soundBtn");
+    const hero = document.getElementById("hero");
 
-    let zeroGravity = false;
+    const radius = Math.min(window.innerWidth * 0.38, 520);
+    const step = 360 / projects.length;
+
     let soundOn = false;
     let audioCtx = null;
-    let mouse = { x: 0, y: 0 };
+    let activeCategory = "ALL";
     let activeIndex = 0;
 
-    // 2. Minimal Web Audio Blip
-    function beep(freq = 440, dur = 0.04) {
+    // Web Audio synth blip
+    function beep(freq = 480, dur = 0.035) {
       if (!soundOn) return;
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.frequency.value = freq;
       osc.type = "triangle";
-      gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.045, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
@@ -440,10 +493,10 @@
     soundBtn.addEventListener("click", () => {
       soundOn = !soundOn;
       soundBtn.textContent = soundOn ? "SOUND ON" : "SOUND OFF";
-      if (soundOn) beep(620, 0.08);
+      if (soundOn) beep(640, 0.07);
     });
 
-    // 3. Dual Clocks
+    // Dual clocks
     function updateClocks() {
       const now = new Date();
       const fmt = (tz) => now.toLocaleTimeString("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" });
@@ -453,103 +506,142 @@
     updateClocks();
     setInterval(updateClocks, 15000);
 
-    // 4. Create Cards & Physics State
-    const cards = projects.map((p, i) => {
+    // Build 3D Cylinder Cards + Zero-G Cards
+    const cylCards = projects.map((p, i) => {
       const el = document.createElement("div");
       el.className = "card";
       el.style.background = p.bg;
-      el.innerHTML = `<span>${p.cat}</span><h3>${p.title}</h3>`;
-      stage.appendChild(el);
+      el.innerHTML = `<small>${p.cat}</small><h3>${p.title}</h3>`;
+      el.addEventListener("click", () => openModal(i));
+      cylinder.appendChild(el);
+      return { el, angle: i * step, baseY: p.y, phase: i * 0.85, cat: p.cat };
+    });
+
+    const zgCards = projects.map((p, i) => {
+      const el = document.createElement("div");
+      el.className = "zg-card";
+      el.style.background = p.bg;
+      el.innerHTML = `<small>${p.cat}</small><h3>${p.title}</h3>`;
+      document.body.appendChild(el);
 
       const state = {
-        el, ...p, index: i,
-        px: p.x * window.innerWidth,
-        py: p.y * window.innerHeight,
-        vx: (Math.random() - 0.5) * 2.2,
-        vy: (Math.random() - 0.5) * 2.2,
-        angle: p.r,
-        vAngle: (Math.random() - 0.5) * 0.4,
-        dragging: false,
-        dragMoved: false,
-        ox: 0, oy: 0
+        el, cat: p.cat, index: i,
+        x: (0.12 + (i % 5) * 0.18) * window.innerWidth,
+        y: (0.14 + Math.floor(i / 5) * 0.52) * window.innerHeight,
+        vx: (Math.random() - 0.5) * 4.5,
+        vy: (Math.random() - 0.5) * 4.5,
+        angle: (i % 2 === 0 ? -1 : 1) * (4 + (i % 5)),
+        va: (Math.random() - 0.5) * 0.7,
+        dragging: false, moved: false, ox: 0, oy: 0
       };
-
-      el.addEventListener("mouseenter", () => beep(520, 0.03));
 
       el.addEventListener("pointerdown", (e) => {
         state.dragging = true;
-        state.dragMoved = false;
-        state.ox = e.clientX - state.px;
-        state.oy = e.clientY - state.py;
+        state.moved = false;
+        state.ox = e.clientX - state.x;
+        state.oy = e.clientY - state.y;
         el.setPointerCapture(e.pointerId);
       });
-
       el.addEventListener("pointermove", (e) => {
         if (!state.dragging) return;
         const nx = e.clientX - state.ox;
         const ny = e.clientY - state.oy;
-        state.vx = (nx - state.px) * 0.45;
-        state.vy = (ny - state.py) * 0.45;
-        if (Math.hypot(state.vx, state.vy) > 1.5) state.dragMoved = true;
-        state.px = nx;
-        state.py = ny;
+        state.vx = (nx - state.x) * 0.45;
+        state.vy = (ny - state.y) * 0.45;
+        if (Math.hypot(state.vx, state.vy) > 1.5) state.moved = true;
+        state.x = nx;
+        state.y = ny;
       });
-
       el.addEventListener("pointerup", () => {
-        if (state.dragging && !state.dragMoved) openModal(state.index);
+        if (state.dragging && !state.moved) openModal(state.index);
         state.dragging = false;
       });
-
       return state;
     });
 
-    // 5. Mouse Parallax
-    window.addEventListener("pointermove", (e) => {
-      mouse.x = (e.clientX / window.innerWidth - 0.5) * 2;
-      mouse.y = (e.clientY / window.innerHeight - 0.5) * 2;
-      hero.style.transform = `translate3d(${mouse.x * -18}px, ${mouse.y * -14}px, 0)`;
+    // Cylinder Motion State (slow-mo inertia + scroll-down acceleration)
+    let targetRotY = 0;
+    let currentRotY = 0;
+    let spinVelocity = 0;
+    let targetTiltX = -4;
+    let currentTiltX = -4;
+    let scrollBoostTimer = 0;
+    let isDraggingCyl = false;
+    let lastX = 0;
+    let time = 0;
+
+    const baseDrift = -0.09;
+    const MAX_SPIN_VELOCITY = 26;
+
+    window.addEventListener("wheel", (e) => {
+      if (document.body.classList.contains("zg-active")) return;
+      const dir = e.deltaY >= 0 ? -1 : 1; // scrolling down spins faster
+      const mag = Math.min(Math.abs(e.deltaY), 260);
+      const impulse = dir * (0.45 + Math.pow(mag / 55, 1.38) * 2.8);
+
+      spinVelocity = Math.max(-MAX_SPIN_VELOCITY, Math.min(MAX_SPIN_VELOCITY, spinVelocity + impulse));
+      targetRotY += dir * mag * 0.22;
+      scrollBoostTimer = 18;
+      beep(380 + Math.min(mag, 220), 0.02);
+    }, { passive: true });
+
+    scene.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".card")) return;
+      isDraggingCyl = true;
+      lastX = e.clientX;
     });
 
-    // 6. Zero Gravity Toggle
-    zgToggle.addEventListener("click", () => {
-      zeroGravity = !zeroGravity;
-      zgToggle.classList.toggle("on", zeroGravity);
-      beep(zeroGravity ? 780 : 320, 0.09);
-      if (zeroGravity) {
-        cards.forEach((c) => {
-          c.vx = (Math.random() - 0.5) * 5;
-          c.vy = (Math.random() - 0.5) * 5;
-          c.vAngle = (Math.random() - 0.5) * 0.8;
-        });
+    window.addEventListener("pointermove", (e) => {
+      const ny = (e.clientY / window.innerHeight - 0.5);
+      const nx = (e.clientX / window.innerWidth - 0.5);
+      targetTiltX = ny * -14;
+      hero.style.transform = `translate3d(${nx * -18}px, ${ny * -14}px, 0)`;
+
+      if (isDraggingCyl) {
+        const dx = e.clientX - lastX;
+        spinVelocity = Math.max(-MAX_SPIN_VELOCITY, Math.min(MAX_SPIN_VELOCITY, spinVelocity + dx * 0.14));
+        targetRotY += dx * 0.35;
+        lastX = e.clientX;
       }
     });
 
-    // 7. Category Filtering
+    window.addEventListener("pointerup", () => { isDraggingCyl = false; });
+
+    // Category filters
     document.querySelectorAll(".filter-item").forEach((item) => {
       item.addEventListener("click", () => {
         document.querySelectorAll(".filter-item").forEach((f) => f.classList.remove("active"));
         item.classList.add("active");
-        const cat = item.dataset.cat;
-        beep(660, 0.04);
-        cards.forEach((c) => {
-          c.el.classList.toggle("hidden", cat !== "ALL" && c.cat !== cat);
+        activeCategory = item.dataset.cat;
+        beep(620, 0.04);
+
+        cylCards.forEach((c) => c.el.classList.toggle("filtered-out", activeCategory !== "ALL" && c.cat !== activeCategory));
+        zgCards.forEach((c) => c.el.style.opacity = (activeCategory !== "ALL" && c.cat !== activeCategory) ? "0.14" : "1");
+      });
+    });
+
+    // Zero Gravity toggle
+    zgToggle.addEventListener("click", () => {
+      const active = document.body.classList.toggle("zg-active");
+      beep(active ? 760 : 320, 0.08);
+      if (active) {
+        zgCards.forEach((c) => {
+          c.vx = (Math.random() - 0.5) * 5.2;
+          c.vy = (Math.random() - 0.5) * 5.2;
+          c.va = (Math.random() - 0.5) * 0.9;
         });
-      });
+      }
     });
 
-    // 8. Reset layout
+    // Reset button
     document.getElementById("resetBtn").addEventListener("click", () => {
-      zeroGravity = false;
-      zgToggle.classList.remove("on");
-      cards.forEach((c) => {
-        c.px = c.x * window.innerWidth;
-        c.py = c.y * window.innerHeight;
-        c.angle = c.r;
-      });
-      beep(420, 0.06);
+      document.body.classList.remove("zg-active");
+      spinVelocity = 0;
+      targetRotY = 0;
+      beep(440, 0.06);
     });
 
-    // 9. Modal Preview
+    // Modal controls
     const modal = document.getElementById("modal");
     const modalBox = document.getElementById("modalBox");
     const modalCat = document.getElementById("modalCat");
@@ -564,44 +656,56 @@
       modal.classList.add("open");
       beep(700, 0.06);
     }
-
     document.getElementById("closeBtn").onclick = () => modal.classList.remove("open");
     document.getElementById("prevBtn").onclick = () => openModal(activeIndex - 1);
     document.getElementById("nextBtn").onclick = () => openModal(activeIndex + 1);
 
-    // 10. Animation Loop
-    function tick() {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+    // Main loop
+    function loop() {
+      time += 0.012;
+      const isZeroG = document.body.classList.contains("zg-active");
 
-      cards.forEach((c, i) => {
-        const cw = c.el.offsetWidth || 170;
-        const ch = c.el.offsetHeight || 210;
-
-        if (!c.dragging) {
-          if (zeroGravity) {
-            c.px += c.vx;
-            c.py += c.vy;
-            c.angle += c.vAngle;
-            if (c.px < 0 || c.px > w - cw) { c.vx *= -0.96; c.px = Math.max(0, Math.min(w - cw, c.px)); beep(220, 0.02); }
-            if (c.py < 0 || c.py > h - ch) { c.vy *= -0.96; c.py = Math.max(0, Math.min(h - ch, c.py)); beep(220, 0.02); }
-          } else {
-            const targetX = c.x * w + mouse.x * (14 + (i % 4) * 7);
-            const targetY = c.y * h + mouse.y * (12 + (i % 3) * 6);
-            c.px += (targetX - c.px) * 0.08;
-            c.py += (targetY - c.py) * 0.08;
-            c.angle += (c.r - c.angle) * 0.08;
-          }
+      if (!isZeroG) {
+        if (!isDraggingCyl) {
+          targetRotY += baseDrift + spinVelocity;
+          spinVelocity *= 0.935;
+          if (Math.abs(spinVelocity) < 0.01) spinVelocity = 0;
         }
 
-        const rx = zeroGravity ? 0 : mouse.y * -10;
-        const ry = zeroGravity ? 0 : mouse.x * 12;
-        c.el.style.transform = `translate3d(${c.px}px, ${c.py}px, 0) rotate(${c.angle}deg) rotateX(${rx}deg) rotateY(${ry}deg)`;
-      });
+        const ease = scrollBoostTimer > 0 ? 0.12 : 0.04;
+        if (scrollBoostTimer > 0) scrollBoostTimer--;
 
-      requestAnimationFrame(tick);
+        currentRotY += (targetRotY - currentRotY) * ease;
+        currentTiltX += (targetTiltX - currentTiltX) * 0.05;
+
+        const speed = Math.abs(spinVelocity);
+        const blurPx = Math.min(speed * 0.22, 4.5);
+
+        cylinder.style.transform = `rotateX(${currentTiltX}deg) rotateY(${currentRotY}deg)`;
+
+        cylCards.forEach((c) => {
+          const floatY = c.baseY + Math.sin(time + c.phase) * 16;
+          c.el.style.transform = `rotateY(${c.angle}deg) translateZ(${radius}px) translateY(${floatY}px)`;
+          c.el.style.filter = blurPx > 0.2 ? `blur(${blurPx.toFixed(2)}px)` : "none";
+        });
+      } else {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        zgCards.forEach((c) => {
+          if (!c.dragging) {
+            c.x += c.vx;
+            c.y += c.vy;
+            c.angle += c.va;
+            if (c.x < 0 || c.x > w - 175) { c.vx *= -0.96; c.x = Math.max(0, Math.min(w - 175, c.x)); }
+            if (c.y < 0 || c.y > h - 215) { c.vy *= -0.96; c.y = Math.max(0, Math.min(h - 215, c.y)); }
+          }
+          c.el.style.transform = `translate3d(${c.x}px, ${c.y}px, 0) rotate(${c.angle}deg)`;
+        });
+      }
+
+      requestAnimationFrame(loop);
     }
-    tick();
+    loop();
   </script>
 </body>
 </html>
