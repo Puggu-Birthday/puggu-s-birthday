@@ -12,15 +12,9 @@
       --muted: #7a5c68;
       --grid: rgba(225, 29, 72, 0.08);
       --accent: #e11d48;
-      --heart-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='%23e11d48' stroke='%23ffffff' stroke-width='1.8' d='M16 28.2s-11.5-7.3-11.5-15.6C4.5 8.1 7.8 5 11.7 5c2.3 0 3.7 1.2 4.3 2.3C16.6 6.2 18 5 20.3 5c3.9 0 7.2 3.1 7.2 7.6 0 8.3-11.5 15.6-11.5 15.6z'/%3E%3C/svg%3E") 16 16, auto;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html, body, .scene, .card, .zg-card, button, a, .filter-item, .logo, .zg-toggle {
-      cursor: var(--heart-cursor);
-    }
-    .scene:active, .zg-card:active { cursor: grabbing; }
 
     html, body {
       width: 100%;
@@ -32,6 +26,12 @@
       user-select: none;
     }
 
+    @media (pointer: fine) {
+      html, body, *, *::before, *::after {
+        cursor: none !important;
+      }
+    }
+
     /* Curved grid backdrop */
     .grid-bg {
       position: fixed;
@@ -41,7 +41,7 @@
         linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
       background-size: 136px 136px;
       transform: perspective(760px) rotateX(10deg) scale(1.06);
-      pointer-events: none;
+      pointer-events: none !important;
       z-index: 0;
     }
 
@@ -50,7 +50,7 @@
       position: fixed;
       left: 0; right: 0;
       height: 92px;
-      pointer-events: none;
+      pointer-events: none !important;
       z-index: 35;
       backdrop-filter: blur(11px);
       -webkit-backdrop-filter: blur(11px);
@@ -129,13 +129,16 @@
     }
 
     /* Frameless, static, large center cutout / 3D model */
+    .hero-center,
+    .hero-center * {
+      pointer-events: none !important;
+    }
     .hero-center {
       position: fixed;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      pointer-events: none;
       z-index: 22;
     }
     .hero-girl-3d {
@@ -316,10 +319,13 @@
     }
 
     /* Cake & sparkle trail overlay */
+    .trail-layer,
+    .trail-layer * {
+      pointer-events: none !important;
+    }
     .trail-layer {
       position: fixed;
       inset: 0;
-      pointer-events: none;
       z-index: 80;
       overflow: hidden;
     }
@@ -330,6 +336,27 @@
       transform: translate(-50%, -50%);
       will-change: transform, opacity;
       filter: drop-shadow(0 6px 14px rgba(225, 29, 72, 0.24));
+    }
+
+    /* Always-on-top DOM heart cursor */
+    #customHeartCursor {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 28px;
+      height: 28px;
+      pointer-events: none !important;
+      z-index: 99999;
+      opacity: 0;
+      transform: translate3d(-120px, -120px, 0) translate(-50%, -50%) scale(1);
+      transition: transform 90ms ease-out, opacity 120ms ease-out;
+      filter: drop-shadow(0 4px 10px rgba(225, 29, 72, 0.35));
+    }
+    #customHeartCursor.active {
+      opacity: 1;
+    }
+    #customHeartCursor.grabbing {
+      transform: translate3d(var(--cx, -120px), var(--cy, -120px), 0) translate(-50%, -50%) scale(1.18);
     }
 
     /* Memory & Letter Modals */
@@ -392,6 +419,7 @@
       .clocks, .clients, .scroll-cue { display: none; }
       .filters { right: 14px; }
       .hero-girl-3d, .hero-girl-img { width: min(82vw, 380px); height: min(58vh, 460px); }
+      #customHeartCursor { display: none !important; }
     }
   </style>
 </head>
@@ -473,6 +501,17 @@
 
   <div class="trail-layer" id="trailLayer" aria-hidden="true"></div>
 
+  <div id="customHeartCursor" aria-hidden="true">
+    <svg viewBox="0 0 28 28" width="28" height="28" xmlns="http://www.w3.org/2000/svg">
+      <path
+        fill="#e11d48"
+        stroke="#ffffff"
+        stroke-width="1.8"
+        d="M14 25.1C14 25.1 3.2 18.2 3.2 10.6C3.2 6.5 6.2 3.6 9.8 3.6C11.9 3.6 13.3 4.7 14 5.9C14.7 4.7 16.1 3.6 18.2 3.6C21.8 3.6 24.8 6.5 24.8 10.6C24.8 18.2 14 25.1 14 25.1Z"
+      />
+    </svg>
+  </div>
+
   <!-- Memory Modal -->
   <div class="modal" id="modal">
     <div class="modal-box" id="modalBox">
@@ -522,6 +561,7 @@
     const scene = document.getElementById("scene");
     const zgToggle = document.getElementById("zgToggle");
     const soundBtn = document.getElementById("soundBtn");
+    const heartCursor = document.getElementById("customHeartCursor");
 
     let radius = Math.min(window.innerWidth * 0.38, 520);
     const step = 360 / memories.length;
@@ -660,7 +700,17 @@
       lastX = e.clientX;
     });
 
+    function moveHeartCursor(x, y) {
+      if (!heartCursor) return;
+      heartCursor.style.setProperty("--cx", `${x}px`);
+      heartCursor.style.setProperty("--cy", `${y}px`);
+      heartCursor.classList.add("active");
+      heartCursor.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(${heartCursor.classList.contains("grabbing") ? 1.18 : 1})`;
+    }
+
     window.addEventListener("pointermove", (e) => {
+      moveHeartCursor(e.clientX, e.clientY);
+
       const ny = e.clientY / window.innerHeight - 0.5;
       targetTiltX = ny * -14;
       if (isDraggingCyl) {
@@ -669,9 +719,16 @@
         targetRotY += dx * 0.35;
         lastX = e.clientX;
       }
+    }, { passive: true });
+
+    window.addEventListener("pointerleave", () => {
+      if (heartCursor) heartCursor.classList.remove("active", "grabbing");
     });
 
-    window.addEventListener("pointerup", () => { isDraggingCyl = false; });
+    window.addEventListener("pointerup", () => {
+      isDraggingCyl = false;
+      if (heartCursor) heartCursor.classList.remove("grabbing");
+    });
 
     zgToggle.addEventListener("click", () => {
       const active = document.body.classList.toggle("zg-active");
@@ -713,7 +770,7 @@
     };
     document.getElementById("closeLetterBtn").onclick = () => letterModal.classList.remove("open");
 
-    // Heart cursor cake & sparkle trail
+    // Heart cursor cake & sparkle trail + click burst
     (() => {
       const layer = document.getElementById("trailLayer");
       if (!layer) return;
@@ -798,6 +855,10 @@
       }, { passive: true });
 
       window.addEventListener("pointerdown", (e) => {
+        if (heartCursor) {
+          heartCursor.classList.add("grabbing");
+          moveHeartCursor(e.clientX, e.clientY);
+        }
         const now = performance.now();
         for (let i = 0; i < 5; i++) {
           const angle = (Math.PI * 2 * i) / 5;
