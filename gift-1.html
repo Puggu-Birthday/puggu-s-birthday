@@ -113,7 +113,7 @@
     <a href="./index.html">← BACK TO ORBIT</a>
     <strong>PUCHKA MAGAZINE · DEC 2026</strong>
     <div class="topbar-actions">
-      <button id="sfxBtn" type="button" class="active">SFX: ON</button>
+      <button id="sfxBtn" type="button" class="active">CHIME: ON</button>
       <button id="musicBtn" type="button">MUSIC: OFF</button>
       <button id="fullscreenBtn" type="button">FULLSCREEN</button>
     </div>
@@ -162,109 +162,119 @@
     window.addEventListener("pointerup", () => nib.classList.remove("dip"), { passive: true });
     window.addEventListener("pointerleave", () => nib.classList.remove("visible", "dip"));
 
-    // Shared AudioContext for lullaby + paper slide SFX
-    let audioCtx = null, filterNode = null, masterGain = null, noiseBuffer = null;
+    // Shared AudioContext with soft low-pass mastering
+    let audioCtx = null, masterFilter = null, masterGain = null;
     function ensureAudio() {
       if (!audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         audioCtx = new Ctx();
-        filterNode = audioCtx.createBiquadFilter();
-        filterNode.type = "lowpass";
-        filterNode.frequency.value = 1450;
-        masterGain = audioCtx.createGain();
-        masterGain.gain.value = 0.12;
-        filterNode.connect(masterGain);
-        masterGain.connect(audioCtx.destination);
+        masterFilter = audioCtx.createBiquadFilter();
+        masterFilter.type = "lowpass";
+        masterFilter.frequency.value = 1280;
+        masterFilter.Q.value = 0.7;
 
-        const len = Math.floor(audioCtx.sampleRate * 0.35);
-        noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-        const data = noiseBuffer.getChannelData(0);
-        for (let i = 0; i < len; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.55));
-        }
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.14;
+
+        masterFilter.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
       }
       if (audioCtx.state === "suspended") audioCtx.resume();
     }
 
-    // Paper slide / rustle sound effect
+    // Pure, tuned kalimba/harp glissando on page flip (no noise)
     const sfxBtn = document.getElementById("sfxBtn");
-    let sfxOn = true, lastSfxAt = 0;
+    let sfxOn = true, lastChimeAt = 0;
+    const forwardChords = [
+      [523.25, 659.25, 783.99], // C5, E5, G5
+      [587.33, 783.99, 987.77], // D5, G5, B5
+      [659.25, 783.99, 1046.5]  // E5, G5, C6
+    ];
+    const backwardChords = [
+      [783.99, 659.25, 523.25],
+      [698.46, 587.33, 440.00],
+      [659.25, 523.25, 392.00]
+    ];
+    let chordIdx = 0;
+
     sfxBtn.addEventListener("click", () => {
       sfxOn = !sfxOn;
-      sfxBtn.textContent = sfxOn ? "SFX: ON" : "SFX: OFF";
+      sfxBtn.textContent = sfxOn ? "CHIME: ON" : "CHIME: OFF";
       sfxBtn.classList.toggle("active", sfxOn);
-      if (sfxOn) { ensureAudio(); playPageSlideSound(); }
+      if (sfxOn) playFlipMelody(1);
     });
 
-    function playPageSlideSound() {
+    function playFlipMelody(direction = 1) {
       if (!sfxOn) return;
       const nowMs = performance.now();
-      if (nowMs - lastSfxAt < 140) return;
-      lastSfxAt = nowMs;
+      if (nowMs - lastChimeAt < 180) return;
+      lastChimeAt = nowMs;
 
       ensureAudio();
-      const now = audioCtx.currentTime;
-      const src = audioCtx.createBufferSource();
-      src.buffer = noiseBuffer;
+      const set = direction >= 0 ? forwardChords : backwardChords;
+      const notes = set[chordIdx % set.length];
+      chordIdx++;
 
-      const bandpass = audioCtx.createBiquadFilter();
-      bandpass.type = "bandpass";
-      bandpass.Q.value = 1.1;
-      bandpass.frequency.setValueAtTime(950, now);
-      bandpass.frequency.exponentialRampToValueAtTime(2400, now + 0.09);
-      bandpass.frequency.exponentialRampToValueAtTime(700, now + 0.24);
+      const baseTime = audioCtx.currentTime;
+      notes.forEach((freq, i) => {
+        const start = baseTime + i * 0.055;
+        const osc = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
 
-      const env = audioCtx.createGain();
-      env.gain.setValueAtTime(0.0001, now);
-      env.gain.linearRampToValueAtTime(0.24, now + 0.045);
-      env.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, start);
 
-      src.connect(bandpass);
-      bandpass.connect(env);
-      env.connect(audioCtx.destination);
-      src.start(now);
-      src.stop(now + 0.28);
+        env.gain.setValueAtTime(0.0001, start);
+        env.gain.exponentialRampToValueAtTime(0.24, start + 0.025);
+        env.gain.exponentialRampToValueAtTime(0.0004, start + 0.85);
+
+        osc.connect(env);
+        env.connect(masterFilter);
+        osc.start(start);
+        osc.stop(start + 0.9);
+      });
     }
 
-    // Peaceful music-box melody
+    // Peaceful lullaby melody (F major / C major consonant intervals)
     const musicBtn = document.getElementById("musicBtn");
     const melody = [
-      [349.23, 0.9], [440.00, 0.9], [523.25, 0.9], [659.25, 1.35],
-      [587.33, 0.9], [523.25, 0.9], [440.00, 1.35],
-      [392.00, 0.9], [493.88, 0.9], [587.33, 0.9], [698.46, 1.35],
-      [659.25, 0.9], [523.25, 0.9], [440.00, 1.35],
-      [349.23, 0.9], [523.25, 0.9], [659.25, 0.9], [783.99, 1.5]
+      [261.63, 1.0], [329.63, 1.0], [392.00, 1.0], [523.25, 1.5],
+      [493.88, 1.0], [392.00, 1.0], [329.63, 1.5],
+      [293.66, 1.0], [349.23, 1.0], [440.00, 1.0], [587.33, 1.5],
+      [523.25, 1.0], [440.00, 1.0], [392.00, 1.5],
+      [261.63, 1.0], [392.00, 1.0], [523.25, 1.0], [659.25, 1.8]
     ];
     let musicOn = false, stepIdx = 0, noteTimer = null;
 
     function playLullabyNote(freq, beats) {
       if (!musicOn || !audioCtx) return;
       const now = audioCtx.currentTime;
-      const dur = beats * 0.62;
+      const dur = beats * 0.68;
+
       const osc = audioCtx.createOscillator();
-      const pad = audioCtx.createOscillator();
+      const octave = audioCtx.createOscillator();
+      const octGain = audioCtx.createGain();
       const env = audioCtx.createGain();
-      const padGain = audioCtx.createGain();
 
       osc.type = "sine";
       osc.frequency.setValueAtTime(freq, now);
-      pad.type = "triangle";
-      pad.frequency.setValueAtTime(freq * 0.5, now);
-      padGain.gain.value = 0.14;
+      octave.type = "sine";
+      octave.frequency.setValueAtTime(freq * 2, now);
+      octGain.gain.value = 0.16;
 
       env.gain.setValueAtTime(0.0001, now);
-      env.gain.exponentialRampToValueAtTime(0.28, now + 0.08);
-      env.gain.exponentialRampToValueAtTime(0.0005, now + Math.max(0.45, dur * 1.35));
+      env.gain.exponentialRampToValueAtTime(0.25, now + 0.14);
+      env.gain.exponentialRampToValueAtTime(0.0004, now + Math.max(0.6, dur * 1.45));
 
-      pad.connect(padGain);
-      padGain.connect(env);
+      octave.connect(octGain);
+      octGain.connect(env);
       osc.connect(env);
-      env.connect(filterNode);
+      env.connect(masterFilter);
 
       osc.start(now);
-      pad.start(now);
-      osc.stop(now + dur * 1.4);
-      pad.stop(now + dur * 1.4);
+      octave.start(now);
+      osc.stop(now + dur * 1.5);
+      octave.stop(now + dur * 1.5);
     }
 
     function startMusic() {
@@ -277,7 +287,7 @@
         const [freq, beats] = melody[stepIdx % melody.length];
         playLullabyNote(freq, beats);
         stepIdx++;
-        noteTimer = setTimeout(tick, beats * 620);
+        noteTimer = setTimeout(tick, beats * 680);
       };
       tick();
     }
@@ -344,32 +354,37 @@
       btn.type = "button";
       btn.textContent = `${n}. ${title}`;
       btn.addEventListener("click", () => {
-        playPageSlideSound();
-        pageFlip.flip(n - 1);
+        const targetIdx = n - 1;
+        const dir = targetIdx >= pageFlip.getCurrentPageIndex() ? 1 : -1;
+        playFlipMelody(dir);
+        pageFlip.flip(targetIdx);
       });
       chaptersEl.appendChild(btn);
     });
 
+    let lastPageIdx = 0;
     const sync = () => {
-      indicator.textContent = `Page ${pageFlip.getCurrentPageIndex() + 1} / ${total}`;
+      const cur = pageFlip.getCurrentPageIndex();
+      indicator.textContent = `Page ${cur + 1} / ${total}`;
+      if (cur !== lastPageIdx) {
+        playFlipMelody(cur > lastPageIdx ? 1 : -1);
+        lastPageIdx = cur;
+      }
     };
-    pageFlip.on("flip", () => {
-      sync();
-      playPageSlideSound();
-    });
+    pageFlip.on("flip", sync);
     sync();
 
     document.getElementById("prevPage").addEventListener("click", () => {
-      playPageSlideSound();
+      playFlipMelody(-1);
       pageFlip.flipPrev();
     });
     document.getElementById("nextPage").addEventListener("click", () => {
-      playPageSlideSound();
+      playFlipMelody(1);
       pageFlip.flipNext();
     });
     window.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft") { playPageSlideSound(); pageFlip.flipPrev(); }
-      if (e.key === "ArrowRight") { playPageSlideSound(); pageFlip.flipNext(); }
+      if (e.key === "ArrowLeft") { playFlipMelody(-1); pageFlip.flipPrev(); }
+      if (e.key === "ArrowRight") { playFlipMelody(1); pageFlip.flipNext(); }
     });
     document.getElementById("fullscreenBtn").addEventListener("click", () => {
       if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
