@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gift 1 · Puchka Magazine Flip Book</title>
+  <style>
+    :root {
+      --bg: #181014;
+      --paper: #fffaf6;
+      --ink: #23161c;
+      --accent: #e11d48;
+      --muted: #b89aa6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 20%, #361925, var(--bg) 72%);
+      color: var(--paper);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      gap: 14px;
+    }
+    .topbar, .chapters, .controls {
+      width: min(1040px, 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .topbar { justify-content: space-between; }
+    .topbar a, .topbar button {
+      color: var(--paper);
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 8px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .topbar a:hover, .topbar button:hover { background: var(--accent); border-color: var(--accent); }
+    .chapters button {
+      background: rgba(255,250,246,0.08);
+      color: var(--muted);
+      border: 1px solid rgba(255,250,246,0.16);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chapters button:hover { color: #fff; border-color: var(--accent); }
+    .status { font-size: 12px; color: var(--muted); }
+    .stage {
+      width: min(980px, 100%);
+      min-height: 68vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    #flipbook { box-shadow: 0 30px 90px rgba(0,0,0,0.55); border-radius: 8px; overflow: hidden; }
+    .page { background: var(--paper); overflow: hidden; }
+    .page canvas { width: 100%; height: 100%; display: block; }
+    .controls button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="./index.html">← BACK TO ORBIT</a>
+    <strong>PUCHKA MAGAZINE · DEC 2026</strong>
+    <button id="fullscreenBtn" type="button">FULLSCREEN</button>
+  </div>
+
+  <div class="chapters" id="chapters"></div>
+  <div class="status" id="status">Loading PDF pages…</div>
+
+  <div class="stage">
+    <div id="flipbook"></div>
+  </div>
+
+  <div class="controls">
+    <button id="prevPage" type="button">PREV</button>
+    <span id="pageIndicator">Page 1 / 25</span>
+    <button id="nextPage" type="button">NEXT</button>
+  </div>
+
+  <script type="module">
+    import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs";
+    import { PageFlip } from "https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.module.min.js";
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+
+    const PDF_URL = "./Puchka-Magazine-corrected%20(1).pdf";
+    const LABELS = {
+      1: "Cover", 3: "Contents", 4: "Masthead", 5: "Editor's Letter",
+      6: "Dear Puchka", 15: "Test Kitchen", 16: "Adrak Chai",
+      20: "4 Envelopes", 22: "After Fights", 24: "Soundtrack"
+    };
+
+    const bookEl = document.getElementById("flipbook");
+    const chaptersEl = document.getElementById("chapters");
+    const statusEl = document.getElementById("status");
+    const indicator = document.getElementById("pageIndicator");
+
+    const pdf = await pdfjsLib.getDocument(PDF_URL).promise;
+    const total = pdf.numPages;
+
+    const pageEls = [];
+    for (let i = 1; i <= total; i++) {
+      statusEl.textContent = `Rendering page ${i} of ${total}…`;
+      const page = await pdf.getPage(i);
+      const viewport = page.getViewport({ scale: 1.25 });
+      const canvas = document.createElement("canvas");
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+
+      const slide = document.createElement("div");
+      slide.className = "page";
+      slide.setAttribute("data-density", i === 1 || i === total ? "hard" : "soft");
+      slide.appendChild(canvas);
+      bookEl.appendChild(slide);
+      pageEls.push(slide);
+    }
+
+    const isMobile = window.matchMedia("(max-width: 780px)").matches;
+    const pageFlip = new PageFlip(bookEl, {
+      width: isMobile ? 340 : 460,
+      height: isMobile ? 480 : 620,
+      size: "stretch",
+      showCover: true,
+      usePortrait: isMobile,
+      mobileScrollSupport: true
+    });
+    pageFlip.loadFromHTML(pageEls);
+    statusEl.textContent = "Drag corners, swipe, or use arrow keys to flip.";
+
+    Object.entries(LABELS).forEach(([pageNum, title]) => {
+      const n = Number(pageNum);
+      if (n > total) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = `${n}. ${title}`;
+      btn.addEventListener("click", () => pageFlip.flip(n - 1));
+      chaptersEl.appendChild(btn);
+    });
+
+    const sync = () => {
+      indicator.textContent = `Page ${pageFlip.getCurrentPageIndex() + 1} / ${total}`;
+    };
+    pageFlip.on("flip", sync);
+    sync();
+
+    document.getElementById("prevPage").addEventListener("click", () => pageFlip.flipPrev());
+    document.getElementById("nextPage").addEventListener("click", () => pageFlip.flipNext());
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") pageFlip.flipPrev();
+      if (e.key === "ArrowRight") pageFlip.flipNext();
+    });
+    document.getElementById("fullscreenBtn").addEventListener("click", () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+  </script>
+</body>
+</html>
