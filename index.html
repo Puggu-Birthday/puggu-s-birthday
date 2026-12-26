@@ -246,7 +246,16 @@
       transform-style: preserve-3d;
       will-change: transform, filter, opacity;
       pointer-events: auto;
+      overflow: hidden;
     }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(15, 8, 12, 0.72), rgba(15, 8, 12, 0.08));
+      pointer-events: none;
+    }
+    .card > * { position: relative; z-index: 1; }
     .card.filtered-out { opacity: 0.14; pointer-events: none; }
     .card small { font-size: 10px; letter-spacing: 0.09em; opacity: 0.88; text-transform: uppercase; }
     .card h3 { font-size: 17px; line-height: 1.05; letter-spacing: -0.02em; margin-top: 3px; }
@@ -267,7 +276,16 @@
       box-shadow: 0 18px 42px rgba(0,0,0,0.22);
       z-index: 30;
       will-change: transform;
+      overflow: hidden;
     }
+    .zg-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(15, 8, 12, 0.72), rgba(15, 8, 12, 0.08));
+      pointer-events: none;
+    }
+    .zg-card > * { position: relative; z-index: 1; }
     body.zg-active .scene { display: none; }
     body.zg-active .zg-card { display: flex; }
 
@@ -396,24 +414,23 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(to top, rgba(15, 8, 12, 0.78), rgba(15, 8, 12, 0.18));
+      background: linear-gradient(to top, rgba(15, 8, 12, 0.8), rgba(15, 8, 12, 0.22));
       pointer-events: none;
     }
     .modal-box > * { position: relative; z-index: 1; }
-    .modal-textarea {
+    .modal-textarea, .modal-input {
       width: 100%;
-      min-height: 92px;
       margin-top: 10px;
       border-radius: 10px;
       border: 1px solid rgba(255,255,255,0.45);
-      background: rgba(0,0,0,0.35);
+      background: rgba(0,0,0,0.42);
       color: #fff;
       padding: 10px 12px;
       font: inherit;
-      font-size: 14px;
+      font-size: 13px;
       line-height: 1.5;
-      resize: vertical;
     }
+    .modal-textarea { min-height: 86px; resize: vertical; }
     .letter-card {
       width: min(560px, 92vw);
       border-radius: 18px;
@@ -549,12 +566,13 @@
         <h2 id="modalTitle" style="font-size: 30px; letter-spacing: -0.03em; margin-bottom: 8px;"></h2>
         <p id="modalNote" style="opacity: 0.95; font-size: 14px; line-height: 1.55;"></p>
         <textarea id="modalNoteInput" class="modal-textarea" hidden placeholder="Write a memory note for Puggu..."></textarea>
+        <input id="modalPhotoInput" class="modal-input" type="url" hidden placeholder="Optional photo URL (e.g. ./assets/photo1.jpg or https://...)" />
       </div>
     </div>
     <div class="modal-actions">
       <button class="outline" id="prevBtn">PREVIOUS</button>
-      <button class="outline" id="editNoteBtn">EDIT NOTE</button>
-      <button id="saveNoteBtn" hidden>SAVE NOTE</button>
+      <button class="outline" id="editNoteBtn">EDIT NOTE & PHOTO</button>
+      <button id="saveNoteBtn" hidden>SAVE</button>
       <button id="closeBtn">CLOSE</button>
       <button class="outline" id="nextBtn">NEXT</button>
     </div>
@@ -575,21 +593,36 @@
 
   <script>
     const TOGETHER_SINCE = "2025-01-01";
-    const NOTE_STORAGE_KEY = "puggu_memory_notes_v1";
-    const savedNotes = JSON.parse(localStorage.getItem(NOTE_STORAGE_KEY) || "{}");
+    const STORAGE_KEY = "puggu_memories_v2";
+    const savedData = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
 
     const memories = [
-      { title: "Where It All Started", cat: "FIRSTS", date: "Day 1", note: "The day everything changed.", bg: "linear-gradient(135deg,#ff758f,#ff7eb3)", y: -70 },
-      { title: "Late Night Talks", cat: "FAVORITES", date: "2:14 AM", note: "Hours that felt like minutes.", bg: "linear-gradient(135deg,#590d22,#c9184a)", y: 55 },
-      { title: "Golden Hour Walk", cat: "TRIPS", date: "Sunset", note: "My favorite view was next to me.", bg: "linear-gradient(135deg,#f7971e,#ffd200)", y: -25 },
-      { title: "Our Favorite Laugh", cat: "INSIDE JOKES", date: "Always", note: "Still undefeated.", bg: "linear-gradient(135deg,#ff5e62,#ff9966)", y: 72 },
-      { title: "First Coffee Together", cat: "FIRSTS", date: "Morning", note: "Worth every sip.", bg: "linear-gradient(135deg,#8e2de2,#4a00e0)", y: -65 },
-      { title: "Weekend Escape", cat: "TRIPS", date: "Getaway", note: "Take me back to this afternoon.", bg: "linear-gradient(135deg,#0f2027,#2c5364)", y: 32 },
-      { title: "Rainy Day Playlist", cat: "FAVORITES", date: "On Loop", note: "On repeat forever.", bg: "linear-gradient(135deg,#3a1c71,#d76d77)", y: -50 },
-      { title: "Puchka Moments", cat: "INSIDE JOKES", date: "Street Side", note: "Zero regrets.", bg: "linear-gradient(135deg,#d90429,#ff758f)", y: 60 },
-      { title: "Wish #1 For This Year", cat: "WISHES", date: "2026", note: "More travel, less stress, all your dreams.", bg: "linear-gradient(135deg,#f12711,#f5af19)", y: -35 },
-      { title: "Always Your Safe Place", cat: "WISHES", date: "Forever", note: "Happy birthday, Puggu.", bg: "linear-gradient(135deg,#1d1d1f,#e11d48)", y: 45 }
+      { title: "Where It All Started", cat: "FIRSTS", date: "Day 1", note: "The day everything changed.", bg: "linear-gradient(135deg,#ff758f,#ff7eb3)", photo: "", y: -70 },
+      { title: "Late Night Talks", cat: "FAVORITES", date: "2:14 AM", note: "Hours that felt like minutes.", bg: "linear-gradient(135deg,#590d22,#c9184a)", photo: "", y: 55 },
+      { title: "Golden Hour Walk", cat: "TRIPS", date: "Sunset", note: "My favorite view was next to me.", bg: "linear-gradient(135deg,#f7971e,#ffd200)", photo: "", y: -25 },
+      { title: "Our Favorite Laugh", cat: "INSIDE JOKES", date: "Always", note: "Still undefeated.", bg: "linear-gradient(135deg,#ff5e62,#ff9966)", photo: "", y: 72 },
+      { title: "First Coffee Together", cat: "FIRSTS", date: "Morning", note: "Worth every sip.", bg: "linear-gradient(135deg,#8e2de2,#4a00e0)", photo: "", y: -65 },
+      { title: "Weekend Escape", cat: "TRIPS", date: "Getaway", note: "Take me back to this afternoon.", bg: "linear-gradient(135deg,#0f2027,#2c5364)", photo: "", y: 32 },
+      { title: "Rainy Day Playlist", cat: "FAVORITES", date: "On Loop", note: "On repeat forever.", bg: "linear-gradient(135deg,#3a1c71,#d76d77)", photo: "", y: -50 },
+      { title: "Puchka Moments", cat: "INSIDE JOKES", date: "Street Side", note: "Zero regrets.", bg: "linear-gradient(135deg,#d90429,#ff758f)", photo: "", y: 60 },
+      { title: "Wish #1 For This Year", cat: "WISHES", date: "2026", note: "More travel, less stress, all your dreams.", bg: "linear-gradient(135deg,#f12711,#f5af19)", photo: "", y: -35 },
+      { title: "Always Your Safe Place", cat: "WISHES", date: "Forever", note: "Happy birthday, Puggu.", bg: "linear-gradient(135deg,#1d1d1f,#e11d48)", photo: "", y: 45 }
     ];
+
+    function getMemoryView(idx) {
+      const base = memories[idx];
+      const override = savedData[idx] || {};
+      const photo = (override.photo ?? base.photo ?? "").trim();
+      const background = photo
+        ? `url("${photo.replace(/"/g, "%22")}") center/cover no-repeat, ${base.bg}`
+        : base.bg;
+      return {
+        ...base,
+        note: override.note ?? base.note,
+        photo,
+        background
+      };
+    }
 
     const cylinder = document.getElementById("cylinder");
     const scene = document.getElementById("scene");
@@ -648,7 +681,7 @@
     const cylCards = memories.map((m, i) => {
       const el = document.createElement("div");
       el.className = "card";
-      el.style.background = m.bg;
+      el.style.background = getMemoryView(i).background;
       el.innerHTML = `<small>${m.cat}</small><h3>${m.title}</h3>`;
       el.addEventListener("pointerdown", (e) => {
         e.stopPropagation();
@@ -668,7 +701,7 @@
     const zgCards = memories.map((m, i) => {
       const el = document.createElement("div");
       el.className = "zg-card";
-      el.style.background = m.bg;
+      el.style.background = getMemoryView(i).background;
       el.innerHTML = `<small>${m.cat}</small><h3>${m.title}</h3>`;
       document.body.appendChild(el);
 
@@ -709,6 +742,12 @@
       });
       return state;
     });
+
+    function refreshCardBackgrounds(idx) {
+      const bg = getMemoryView(idx).background;
+      if (cylCards[idx]) cylCards[idx].el.style.background = bg;
+      if (zgCards[idx]) zgCards[idx].el.style.background = bg;
+    }
 
     function setFilter(cat) {
       activeCategory = cat;
@@ -802,12 +841,14 @@
     const modalTitle = document.getElementById("modalTitle");
     const modalNote = document.getElementById("modalNote");
     const modalNoteInput = document.getElementById("modalNoteInput");
+    const modalPhotoInput = document.getElementById("modalPhotoInput");
     const editNoteBtn = document.getElementById("editNoteBtn");
     const saveNoteBtn = document.getElementById("saveNoteBtn");
 
     function setEditMode(editing) {
       modalNote.hidden = editing;
       modalNoteInput.hidden = !editing;
+      modalPhotoInput.hidden = !editing;
       editNoteBtn.hidden = editing;
       saveNoteBtn.hidden = !editing;
       if (editing) modalNoteInput.focus();
@@ -815,14 +856,14 @@
 
     function openModal(idx) {
       activeIndex = (idx + memories.length) % memories.length;
-      const m = memories[activeIndex];
-      const text = savedNotes[activeIndex] ?? m.note;
-      modalBox.style.background = m.bg;
-      modalCat.textContent = m.cat;
-      modalDate.textContent = m.date || "";
-      modalTitle.textContent = m.title;
-      modalNote.textContent = text;
-      modalNoteInput.value = text;
+      const view = getMemoryView(activeIndex);
+      modalBox.style.background = view.background;
+      modalCat.textContent = view.cat;
+      modalDate.textContent = view.date || "";
+      modalTitle.textContent = view.title;
+      modalNote.textContent = view.note;
+      modalNoteInput.value = view.note;
+      modalPhotoInput.value = view.photo;
       setEditMode(false);
       modal.classList.add("open");
       beep(700, 0.06);
@@ -830,11 +871,12 @@
 
     editNoteBtn.onclick = () => setEditMode(true);
     saveNoteBtn.onclick = () => {
-      const updated = modalNoteInput.value.trim() || memories[activeIndex].note;
-      savedNotes[activeIndex] = updated;
-      localStorage.setItem(NOTE_STORAGE_KEY, JSON.stringify(savedNotes));
-      modalNote.textContent = updated;
-      setEditMode(false);
+      const updatedNote = modalNoteInput.value.trim() || memories[activeIndex].note;
+      const updatedPhoto = modalPhotoInput.value.trim();
+      savedData[activeIndex] = { note: updatedNote, photo: updatedPhoto };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedData));
+      refreshCardBackgrounds(activeIndex);
+      openModal(activeIndex);
       beep(780, 0.06);
     };
 
