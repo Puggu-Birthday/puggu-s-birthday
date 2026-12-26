@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>6G Studio — Branding & Social Media Design</title>
+  <title>Happy Birthday, Puggu</title>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   <style>
     :root {
-      --bg: #ffffff;
-      --ink: #0d0d0d;
-      --muted: #666666;
-      --grid: rgba(0, 0, 0, 0.065);
-      --accent: #ff1e56;
+      --bg: #fff9fb;
+      --ink: #1a1216;
+      --muted: #7a5c68;
+      --grid: rgba(225, 29, 72, 0.08);
+      --accent: #e11d48;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -78,14 +78,14 @@
 
     .brand-clocks { display: flex; align-items: center; gap: 24px; }
     .logo {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 900;
-      letter-spacing: -0.05em;
+      letter-spacing: -0.04em;
       border: 2px solid var(--ink);
-      padding: 2px 11px;
+      padding: 2px 12px;
       border-radius: 999px;
       cursor: pointer;
-      background: rgba(255,255,255,0.85);
+      background: rgba(255,255,255,0.88);
     }
     .clocks {
       display: flex;
@@ -97,16 +97,16 @@
 
     nav {
       display: flex;
-      gap: 22px;
-      background: rgba(255,255,255,0.78);
-      padding: 4px 10px;
+      gap: 20px;
+      background: rgba(255,255,255,0.82);
+      padding: 5px 14px;
       border-radius: 999px;
     }
     nav a { color: var(--ink); text-decoration: none; cursor: pointer; }
     nav a:hover { color: var(--accent); }
 
     .sound-btn {
-      background: rgba(255,255,255,0.85);
+      background: rgba(255,255,255,0.88);
       border: none;
       font: inherit;
       font-weight: 800;
@@ -114,7 +114,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 4px 8px;
+      padding: 5px 10px;
       border-radius: 999px;
     }
     .sound-btn::after {
@@ -124,7 +124,7 @@
       background: var(--ink);
     }
 
-    /* Frameless, static, large center 3D model / cutout */
+    /* Frameless, static, large center cutout / 3D model */
     .hero-center {
       position: fixed;
       inset: 0;
@@ -139,7 +139,7 @@
       height: min(82vh, 760px);
       --poster-color: transparent;
       background: transparent;
-      filter: drop-shadow(0 28px 55px rgba(0, 0, 0, 0.22));
+      filter: drop-shadow(0 28px 55px rgba(225, 29, 72, 0.18));
     }
     .hero-girl-img {
       max-width: min(64vw, 600px);
@@ -147,10 +147,10 @@
       width: auto;
       height: auto;
       object-fit: contain;
-      filter: drop-shadow(0 28px 55px rgba(0, 0, 0, 0.22));
+      filter: drop-shadow(0 28px 55px rgba(225, 29, 72, 0.22));
     }
 
-    /* Left clients */
+    /* Left dedication */
     .clients {
       position: fixed;
       left: 34px;
@@ -167,10 +167,10 @@
     }
     .client-logos {
       display: flex;
-      gap: 18px;
-      font-size: 14px;
+      gap: 16px;
+      font-size: 13px;
       font-weight: 900;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.02em;
     }
 
     /* Right filters */
@@ -193,12 +193,12 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      background: rgba(255,255,255,0.72);
-      padding: 2px 6px;
+      background: rgba(255,255,255,0.78);
+      padding: 3px 8px;
       border-radius: 4px;
     }
     .filter-item.active, .filter-item:hover { color: var(--ink); }
-    .filter-item.active::before { content: "▸"; font-size: 10px; }
+    .filter-item.active::before { content: "▸"; font-size: 10px; color: var(--accent); }
 
     /* 3D Cylindrical Stage */
     .scene {
@@ -231,6 +231,8 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
+      background-size: cover;
+      background-position: center;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
       backface-visibility: visible;
       transform-style: preserve-3d;
@@ -238,7 +240,7 @@
       cursor: pointer;
     }
     .card.filtered-out { opacity: 0.14; pointer-events: none; }
-    .card small { font-size: 10px; letter-spacing: 0.09em; opacity: 0.85; text-transform: uppercase; }
+    .card small { font-size: 10px; letter-spacing: 0.09em; opacity: 0.88; text-transform: uppercase; }
     .card h3 { font-size: 17px; line-height: 1.05; letter-spacing: -0.02em; margin-top: 3px; }
 
     /* Zero-G Floating Cards */
@@ -252,6 +254,8 @@
       display: none;
       flex-direction: column;
       justify-content: flex-end;
+      background-size: cover;
+      background-position: center;
       box-shadow: 0 18px 42px rgba(0,0,0,0.22);
       cursor: grab;
       z-index: 25;
@@ -285,8 +289,8 @@
       align-items: center;
       gap: 10px;
       cursor: pointer;
-      background: rgba(255,255,255,0.85);
-      padding: 4px 10px;
+      background: rgba(255,255,255,0.88);
+      padding: 5px 12px;
       border-radius: 999px;
     }
     .switch {
@@ -308,17 +312,17 @@
       left: 2px;
       transition: transform 0.2s, background 0.2s;
     }
-    body.zg-active .switch { background: var(--ink); }
+    body.zg-active .switch { background: var(--accent); border-color: var(--accent); }
     body.zg-active .switch::after {
       transform: translateX(15px);
       background: #fff;
     }
 
-    /* Modal */
+    /* Memory & Letter Modals */
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(255,255,255,0.92);
+      background: rgba(255, 249, 251, 0.94);
       backdrop-filter: blur(8px);
       z-index: 100;
       display: none;
@@ -331,21 +335,33 @@
     .modal.open { display: flex; }
     .modal-box {
       width: min(540px, 92vw);
-      height: 340px;
+      min-height: 340px;
       border-radius: 16px;
       color: #fff;
       padding: 30px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      background-size: cover;
+      background-position: center;
       box-shadow: 0 30px 80px rgba(0,0,0,0.22);
     }
+    .letter-card {
+      width: min(560px, 92vw);
+      border-radius: 18px;
+      background: #fff;
+      color: var(--ink);
+      padding: 32px;
+      box-shadow: 0 30px 80px rgba(225, 29, 72, 0.14);
+      border: 1px solid rgba(225, 29, 72, 0.15);
+    }
+    .letter-card h2 { font-size: 26px; letter-spacing: -0.03em; margin-bottom: 12px; }
+    .letter-card p { font-size: 15px; line-height: 1.65; color: #3a2b32; margin-bottom: 12px; }
     .modal-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-    .modal-actions button, .modal-actions a {
+    .modal-actions button {
       background: var(--ink);
       color: #fff;
       border: none;
-      text-decoration: none;
       padding: 10px 16px;
       border-radius: 999px;
       font-size: 11px;
@@ -373,54 +389,58 @@
 
   <header>
     <div class="brand-clocks">
-      <div class="logo" id="resetBtn">6G</div>
+      <div class="logo" id="resetBtn">HBD PUGGU</div>
       <div class="clocks">
-        <span>PARIS (FR) <b id="clock-paris">--:--</b></span>
-        <span>SEOUL (SK) <b id="clock-seoul">--:--</b></span>
+        <span>LOCAL <b id="clock-local">--:--</b></span>
+        <span>DAYS TOGETHER <b id="days-counter">--</b></span>
       </div>
     </div>
     <nav>
-      <a href="#works">WORKS</a>
-      <a href="#about">ABOUT</a>
-      <a href="#clients">CLIENTS</a>
-      <a href="#contact">CONTACT</a>
+      <a data-filter="ALL">MEMORIES</a>
+      <a data-filter="TRIPS">TRIPS</a>
+      <a id="openLetterBtn">LOVE NOTE</a>
     </nav>
     <button class="sound-btn" id="soundBtn">SOUND OFF</button>
   </header>
 
-  <!-- Frameless, static, large center 3D model / cutout -->
+  <!-- Static, large center cutout (swap to <model-viewer> if you prefer a .glb) -->
   <div class="hero-center" id="hero">
+    <img
+      class="hero-girl-img"
+      src="./assets/puggu-cutout.webp"
+      alt="Puggu birthday cutout"
+      onerror="this.style.display='none'; document.getElementById('fallbackModel').style.display='block';"
+    />
     <model-viewer
+      id="fallbackModel"
       class="hero-girl-3d"
+      style="display:none;"
       src="./assets/girl-illustration.glb"
-      alt="Floating 3D girl illustration"
+      alt="3D birthday center model"
       camera-orbit="0deg 78deg 105%"
       field-of-view="32deg"
       disable-zoom
       interaction-prompt="none"
       shadow-intensity="0.4"
     ></model-viewer>
-    <!-- Fallback transparent cutout if no .glb is present yet:
-    <img class="hero-girl-img" src="./assets/girl-cutout.webp" alt="Floating girl illustration" />
-    -->
   </div>
 
   <aside class="clients">
-    <p>MY CLIENTS INCLUDE</p>
+    <p>CELEBRATING</p>
     <div class="client-logos">
-      <span>KELEOPS</span>
-      <span>LIGUE 1</span>
-      <span>WEBEDIA</span>
+      <span>PUGGU</span>
+      <span>ALWAYS</span>
+      <span>2026</span>
     </div>
   </aside>
 
   <aside class="filters" id="filters">
-    <div class="filter-item active" data-cat="ALL">FEATURED WORK</div>
-    <div class="filter-item" data-cat="SOCIAL MEDIA">SOCIAL MEDIA</div>
-    <div class="filter-item" data-cat="THUMBNAILS">THUMBNAILS</div>
-    <div class="filter-item" data-cat="MUSIC">MUSIC</div>
-    <div class="filter-item" data-cat="CORPORATE">CORPORATE</div>
-    <div class="filter-item" data-cat="LOGOS">LOGOS</div>
+    <div class="filter-item active" data-cat="ALL">ALL MEMORIES</div>
+    <div class="filter-item" data-cat="FIRSTS">FIRSTS</div>
+    <div class="filter-item" data-cat="TRIPS">TRIPS</div>
+    <div class="filter-item" data-cat="FAVORITES">FAVORITES</div>
+    <div class="filter-item" data-cat="INSIDE JOKES">INSIDE JOKES</div>
+    <div class="filter-item" data-cat="WISHES">WISHES</div>
   </aside>
 
   <div class="scene" id="scene">
@@ -429,43 +449,59 @@
 
   <footer>
     <div class="footer-meta">
-      <span>2026 © 6GSTUDIO</span>
-      <span class="scroll-cue">SCROLL TO DISCOVER</span>
+      <span>HAPPY BIRTHDAY PUGGU</span>
+      <span class="scroll-cue">DRAG OR SCROLL TO SPIN</span>
     </div>
     <div class="zg-toggle" id="zgToggle">
-      <span>ZERO GRAVITY</span>
+      <span>FLOATING MEMORIES</span>
       <div class="switch"></div>
     </div>
   </footer>
 
+  <!-- Memory Modal -->
   <div class="modal" id="modal">
     <div class="modal-box" id="modalBox">
       <small id="modalCat"></small>
       <div>
         <h2 id="modalTitle" style="font-size: 30px; letter-spacing: -0.03em; margin-bottom: 8px;"></h2>
-        <p style="opacity: 0.85; font-size: 14px;">Swap <code>bg</code> in <code>projects</code> with <code>url('your-work.webp') center/cover no-repeat</code>.</p>
+        <p id="modalNote" style="opacity: 0.92; font-size: 14px; line-height: 1.5;"></p>
       </div>
     </div>
     <div class="modal-actions">
-      <button class="outline" id="prevBtn">PREVIOUS WORK</button>
+      <button class="outline" id="prevBtn">PREVIOUS</button>
       <button id="closeBtn">CLOSE</button>
-      <button class="outline" id="nextBtn">NEXT WORK</button>
-      <a href="mailto:contact@example.com">SEND EMAIL</a>
+      <button class="outline" id="nextBtn">NEXT</button>
+    </div>
+  </div>
+
+  <!-- Love Letter Modal -->
+  <div class="modal" id="letterModal">
+    <div class="letter-card">
+      <small style="color: var(--accent); font-weight: 800; letter-spacing: 0.08em;">FOR PUGGU</small>
+      <h2>Happy Birthday, My Love</h2>
+      <p>Every orbit around the sun feels brighter with you in it. Thank you for the laughs, the late-night calls, and every quiet moment in between.</p>
+      <p>Here is to another year of adventures, inside jokes, and memories we haven't even made yet.</p>
+    </div>
+    <div class="modal-actions">
+      <button id="closeLetterBtn">BACK TO ORBIT</button>
     </div>
   </div>
 
   <script>
-    const projects = [
-      { title: "Zack Nani: Adidas Versus", cat: "SOCIAL MEDIA", bg: "linear-gradient(135deg,#2b8cff,#005bb5)", y: -70 },
-      { title: "Yass Encore: En Terrasse", cat: "MUSIC", bg: "linear-gradient(135deg,#1d1d1f,#434343)", y: 55 },
-      { title: "Webedia: French Battle", cat: "THUMBNAILS", bg: "linear-gradient(135deg,#007aff,#5ac8fa)", y: -25 },
-      { title: "Popcorn: Pop Quiz", cat: "SOCIAL MEDIA", bg: "linear-gradient(135deg,#8e2de2,#4a00e0)", y: 72 },
-      { title: "Karmine Corp: EWC LoL 2026", cat: "CORPORATE", bg: "linear-gradient(135deg,#111,#ff1e56)", y: -65 },
-      { title: "01Net: Test Oppo Find X9 Ultra", cat: "THUMBNAILS", bg: "linear-gradient(135deg,#d90429,#ef233c)", y: 32 },
-      { title: "La F ft. Seth Gueko: Comme un Shlass", cat: "MUSIC", bg: "linear-gradient(135deg,#0f2027,#2c5364)", y: -50 },
-      { title: "Sasso: Concert Poster", cat: "MUSIC", bg: "linear-gradient(135deg,#232526,#414345)", y: 60 },
-      { title: "RD: Paranoïaque", cat: "MUSIC", bg: "linear-gradient(135deg,#590d22,#ff758f)", y: -35 },
-      { title: "Kultur: Playlist Été", cat: "LOGOS", bg: "linear-gradient(135deg,#f12711,#f5af19)", y: 45 }
+    // Set your relationship start date (YYYY-MM-DD)
+    const TOGETHER_SINCE = "2025-01-01";
+
+    const memories = [
+      { title: "Where It All Started", cat: "FIRSTS", note: "The day everything changed.", bg: "linear-gradient(135deg,#ff758f,#ff7eb3)", y: -70 },
+      { title: "Late Night Talks", cat: "FAVORITES", note: "Hours that felt like minutes.", bg: "linear-gradient(135deg,#590d22,#c9184a)", y: 55 },
+      { title: "Golden Hour Walk", cat: "TRIPS", note: "My favorite view was next to me.", bg: "linear-gradient(135deg,#f7971e,#ffd200)", y: -25 },
+      { title: "Our Favorite Laugh", cat: "INSIDE JOKES", note: "Still undefeated.", bg: "linear-gradient(135deg,#ff5e62,#ff9966)", y: 72 },
+      { title: "First Coffee Together", cat: "FIRSTS", note: "Worth every sip.", bg: "linear-gradient(135deg,#8e2de2,#4a00e0)", y: -65 },
+      { title: "Weekend Escape", cat: "TRIPS", note: "Take me back to this afternoon.", bg: "linear-gradient(135deg,#0f2027,#2c5364)", y: 32 },
+      { title: "Rainy Day Playlist", cat: "FAVORITES", note: "On repeat forever.", bg: "linear-gradient(135deg,#3a1c71,#d76d77)", y: -50 },
+      { title: "Puchka Moments", cat: "INSIDE JOKES", note: "Zero regrets.", bg: "linear-gradient(135deg,#d90429,#ff758f)", y: 60 },
+      { title: "Wish #1 For This Year", cat: "WISHES", note: "More travel, less stress, all your dreams.", bg: "linear-gradient(135deg,#f12711,#f5af19)", y: -35 },
+      { title: "Always Your Safe Place", cat: "WISHES", note: "Happy birthday, Puggu.", bg: "linear-gradient(135deg,#1d1d1f,#e11d48)", y: 45 }
     ];
 
     const cylinder = document.getElementById("cylinder");
@@ -474,21 +510,21 @@
     const soundBtn = document.getElementById("soundBtn");
 
     let radius = Math.min(window.innerWidth * 0.38, 520);
-    const step = 360 / projects.length;
+    const step = 360 / memories.length;
 
     let soundOn = false;
     let audioCtx = null;
     let activeCategory = "ALL";
     let activeIndex = 0;
 
-    function beep(freq = 480, dur = 0.035) {
+    function beep(freq = 520, dur = 0.04) {
       if (!soundOn) return;
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = "triangle";
+      osc.type = "sine";
       osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.045, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
@@ -499,43 +535,46 @@
     soundBtn.addEventListener("click", () => {
       soundOn = !soundOn;
       soundBtn.textContent = soundOn ? "SOUND ON" : "SOUND OFF";
-      if (soundOn) beep(640, 0.07);
+      if (soundOn) beep(660, 0.08);
     });
 
-    function updateClocks() {
+    function updateHud() {
       const now = new Date();
-      const fmt = (tz) => now.toLocaleTimeString("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" });
-      document.getElementById("clock-paris").textContent = fmt("Europe/Paris");
-      document.getElementById("clock-seoul").textContent = fmt("Asia/Seoul");
-    }
-    updateClocks();
-    setInterval(updateClocks, 15000);
+      document.getElementById("clock-local").textContent =
+        now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
-    const cylCards = projects.map((p, i) => {
+      const start = new Date(TOGETHER_SINCE + "T00:00:00");
+      const days = Math.max(0, Math.floor((now - start) / 86400000));
+      document.getElementById("days-counter").textContent = days;
+    }
+    updateHud();
+    setInterval(updateHud, 30000);
+
+    const cylCards = memories.map((m, i) => {
       const el = document.createElement("div");
       el.className = "card";
-      el.style.background = p.bg;
-      el.innerHTML = `<small>${p.cat}</small><h3>${p.title}</h3>`;
+      el.style.background = m.bg;
+      el.innerHTML = `<small>${m.cat}</small><h3>${m.title}</h3>`;
       el.addEventListener("click", () => openModal(i));
       cylinder.appendChild(el);
-      return { el, angle: i * step, baseY: p.y, phase: i * 0.85, cat: p.cat };
+      return { el, angle: i * step, baseY: m.y, phase: i * 0.85, cat: m.cat };
     });
 
-    const zgCards = projects.map((p, i) => {
+    const zgCards = memories.map((m, i) => {
       const el = document.createElement("div");
       el.className = "zg-card";
-      el.style.background = p.bg;
-      el.innerHTML = `<small>${p.cat}</small><h3>${p.title}</h3>`;
+      el.style.background = m.bg;
+      el.innerHTML = `<small>${m.cat}</small><h3>${m.title}</h3>`;
       document.body.appendChild(el);
 
       const state = {
-        el, cat: p.cat, index: i,
+        el, cat: m.cat, index: i,
         x: (0.12 + (i % 5) * 0.18) * window.innerWidth,
         y: (0.14 + Math.floor(i / 5) * 0.52) * window.innerHeight,
-        vx: (Math.random() - 0.5) * 4.5,
-        vy: (Math.random() - 0.5) * 4.5,
+        vx: (Math.random() - 0.5) * 4.2,
+        vy: (Math.random() - 0.5) * 4.2,
         angle: (i % 2 === 0 ? -1 : 1) * (4 + (i % 5)),
-        va: (Math.random() - 0.5) * 0.7,
+        va: (Math.random() - 0.5) * 0.65,
         dragging: false, moved: false, ox: 0, oy: 0
       };
 
@@ -563,16 +602,26 @@
       return state;
     });
 
-    let targetRotY = 0;
-    let currentRotY = 0;
-    let spinVelocity = 0;
-    let targetTiltX = -4;
-    let currentTiltX = -4;
-    let scrollBoostTimer = 0;
-    let isDraggingCyl = false;
-    let lastX = 0;
-    let time = 0;
+    function setFilter(cat) {
+      activeCategory = cat;
+      document.querySelectorAll(".filter-item").forEach((f) => {
+        f.classList.toggle("active", f.dataset.cat === cat);
+      });
+      cylCards.forEach((c) => c.el.classList.toggle("filtered-out", cat !== "ALL" && c.cat !== cat));
+      zgCards.forEach((c) => c.el.style.opacity = (cat !== "ALL" && c.cat !== cat) ? "0.14" : "1");
+      beep(620, 0.04);
+    }
 
+    document.querySelectorAll(".filter-item").forEach((item) => {
+      item.addEventListener("click", () => setFilter(item.dataset.cat));
+    });
+    document.querySelectorAll("nav a[data-filter]").forEach((link) => {
+      link.addEventListener("click", () => setFilter(link.dataset.filter));
+    });
+
+    let targetRotY = 0, currentRotY = 0, spinVelocity = 0;
+    let targetTiltX = -4, currentTiltX = -4;
+    let scrollBoostTimer = 0, isDraggingCyl = false, lastX = 0, time = 0;
     const baseDrift = -0.09;
     const MAX_SPIN_VELOCITY = 26;
 
@@ -585,11 +634,10 @@
       const dir = e.deltaY >= 0 ? -1 : 1;
       const mag = Math.min(Math.abs(e.deltaY), 260);
       const impulse = dir * (0.45 + Math.pow(mag / 55, 1.38) * 2.8);
-
       spinVelocity = Math.max(-MAX_SPIN_VELOCITY, Math.min(MAX_SPIN_VELOCITY, spinVelocity + impulse));
       targetRotY += dir * mag * 0.22;
       scrollBoostTimer = 18;
-      beep(380 + Math.min(mag, 220), 0.02);
+      beep(400 + Math.min(mag, 220), 0.02);
     }, { passive: true });
 
     scene.addEventListener("pointerdown", (e) => {
@@ -601,7 +649,6 @@
     window.addEventListener("pointermove", (e) => {
       const ny = e.clientY / window.innerHeight - 0.5;
       targetTiltX = ny * -14;
-
       if (isDraggingCyl) {
         const dx = e.clientX - lastX;
         spinVelocity = Math.max(-MAX_SPIN_VELOCITY, Math.min(MAX_SPIN_VELOCITY, spinVelocity + dx * 0.14));
@@ -612,32 +659,14 @@
 
     window.addEventListener("pointerup", () => { isDraggingCyl = false; });
 
-    document.querySelectorAll(".filter-item").forEach((item) => {
-      item.addEventListener("click", () => {
-        document.querySelectorAll(".filter-item").forEach((f) => f.classList.remove("active"));
-        item.classList.add("active");
-        activeCategory = item.dataset.cat;
-        beep(620, 0.04);
-
-        cylCards.forEach((c) => c.el.classList.toggle("filtered-out", activeCategory !== "ALL" && c.cat !== activeCategory));
-        zgCards.forEach((c) => c.el.style.opacity = (activeCategory !== "ALL" && c.cat !== activeCategory) ? "0.14" : "1");
-      });
-    });
-
     zgToggle.addEventListener("click", () => {
       const active = document.body.classList.toggle("zg-active");
-      beep(active ? 760 : 320, 0.08);
-      if (active) {
-        zgCards.forEach((c) => {
-          c.vx = (Math.random() - 0.5) * 5.2;
-          c.vy = (Math.random() - 0.5) * 5.2;
-          c.va = (Math.random() - 0.5) * 0.9;
-        });
-      }
+      beep(active ? 760 : 340, 0.08);
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
       document.body.classList.remove("zg-active");
+      setFilter("ALL");
       spinVelocity = 0;
       targetRotY = 0;
       beep(440, 0.06);
@@ -647,19 +676,28 @@
     const modalBox = document.getElementById("modalBox");
     const modalCat = document.getElementById("modalCat");
     const modalTitle = document.getElementById("modalTitle");
+    const modalNote = document.getElementById("modalNote");
 
     function openModal(idx) {
-      activeIndex = (idx + projects.length) % projects.length;
-      const p = projects[activeIndex];
-      modalBox.style.background = p.bg;
-      modalCat.textContent = p.cat;
-      modalTitle.textContent = p.title;
+      activeIndex = (idx + memories.length) % memories.length;
+      const m = memories[activeIndex];
+      modalBox.style.background = m.bg;
+      modalCat.textContent = m.cat;
+      modalTitle.textContent = m.title;
+      modalNote.textContent = m.note;
       modal.classList.add("open");
       beep(700, 0.06);
     }
     document.getElementById("closeBtn").onclick = () => modal.classList.remove("open");
     document.getElementById("prevBtn").onclick = () => openModal(activeIndex - 1);
     document.getElementById("nextBtn").onclick = () => openModal(activeIndex + 1);
+
+    const letterModal = document.getElementById("letterModal");
+    document.getElementById("openLetterBtn").onclick = () => {
+      letterModal.classList.add("open");
+      beep(740, 0.07);
+    };
+    document.getElementById("closeLetterBtn").onclick = () => letterModal.classList.remove("open");
 
     function loop() {
       time += 0.012;
@@ -671,16 +709,13 @@
           spinVelocity *= 0.935;
           if (Math.abs(spinVelocity) < 0.01) spinVelocity = 0;
         }
-
         const ease = scrollBoostTimer > 0 ? 0.12 : 0.04;
         if (scrollBoostTimer > 0) scrollBoostTimer--;
-
         currentRotY += (targetRotY - currentRotY) * ease;
         currentTiltX += (targetTiltX - currentTiltX) * 0.05;
 
         const speed = Math.abs(spinVelocity);
         const blurPx = Math.min(speed * 0.22, 4.5);
-
         cylinder.style.transform = `rotateX(${currentTiltX}deg) rotateY(${currentRotY}deg)`;
 
         cylCards.forEach((c) => {
