@@ -234,16 +234,17 @@
     .modal-textarea { min-height: 86px; resize: vertical; }
 
     .letter-modal-card {
-      width: min(740px, 94vw); max-height: 76vh; border-radius: 20px;
-      background: #fff; color: var(--ink); padding: 30px;
+      width: min(680px, 94vw); max-height: 76vh; border-radius: 20px;
+      background: #fff; color: var(--ink); padding: 32px;
       box-shadow: 0 30px 90px rgba(225, 29, 72, 0.16);
       border: 1px solid rgba(225, 29, 72, 0.16);
-      display: flex; flex-direction: column; gap: 12px;
+      display: flex; flex-direction: column; gap: 14px;
     }
     .letter-scroll {
-      overflow-y: auto; padding-right: 10px; line-height: 1.65; font-size: 14px; color: #33232a;
-      white-space: pre-line;
+      overflow-y: auto; padding-right: 10px; line-height: 1.82; font-size: 15px; color: #33232a;
     }
+    .letter-scroll p { margin-bottom: 16px; }
+    .letter-scroll p:last-child { margin-bottom: 0; }
 
     .modal-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
     .modal-actions button {
@@ -327,7 +328,7 @@
   <footer>
     <div class="footer-meta">
       <span>HAPPY BIRTHDAY PUGGU</span>
-      <button class="letter-pill" id="openLetterBtn">150-LINE LETTER</button>
+      <button class="letter-pill" id="openLetterBtn">LOVE LETTER</button>
       <span class="scroll-cue">DRAG OR SCROLL TO SPIN</span>
     </div>
     <div class="zg-toggle" id="zgToggle">
@@ -347,7 +348,6 @@
     </svg>
   </div>
 
-  <!-- Dream / Milestone Modal -->
   <div class="modal" id="modal">
     <div class="modal-box" id="modalBox">
       <div style="display:flex;justify-content:space-between;gap:12px;">
@@ -370,14 +370,17 @@
     </div>
   </div>
 
-  <!-- 150-Line Motivation & Love Letter Modal -->
   <div class="modal" id="letterModal">
     <div class="letter-modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <small style="color:var(--accent);font-weight:800;letter-spacing:0.08em;">FOR PUGGU · 150 LINES OF BELIEF</small>
-        <small style="color:var(--muted);font-weight:700;">SCROLL TO READ</small>
+        <small style="color:var(--accent);font-weight:800;letter-spacing:0.08em;">FOR PUGGU · A LETTER FROM MY HEART</small>
+        <small style="color:var(--muted);font-weight:700;">HAPPY BIRTHDAY</small>
       </div>
-      <div class="letter-scroll" id="letterText"></div>
+      <div class="letter-scroll">
+        <p>Happy birthday, Puggu. Before anything else, I just want you to pause, breathe, and feel how deeply proud I am of the woman you are becoming. We have had misunderstandings and heavy weeks, and I own my part in every careless word or moment where you deserved more patience. You do not have to carry perfection to be loved by me—you only have to be yourself, and I promise to keep showing up calmer, gentler, and more attentive every single day.</p>
+        <p>Watching you fight for NEET makes me admire you more than I ever know how to put into words. Every diagram you revise, every tough mock test you survive, and every quiet hour you spend at your desk is building the doctor you were meant to be. One low score never cancels your brilliance, and when the day finally comes that people call you Doctor, our whole family is going to burst with pride.</p>
+        <p>And when I look ahead at the life we are building, my heart feels full. I picture our NGO turning your compassion into real clinics, care kits, and hope for people who need a kind voice. I picture our home filled with warmth—our three children running down the hall with your laugh, and both sets of our parents living safely under one roof with us, respected, healthy, and surrounded by morning chai and festival lights. Keep smiling, my love; the best chapters of our story are still ahead of us.</p>
+      </div>
     </div>
     <div class="modal-actions">
       <button id="closeLetterBtn">BACK TO ORBIT</button>
@@ -438,7 +441,6 @@
     updateGifts();
     setInterval(updateGifts, 1000);
 
-    // Current & future cards that make her proud
     const memories = [
       { title: "Future Dr. Puggu", cat: "NEET", date: "Today & Ahead", note: "Every revision sheet and mock test is building the doctor you are meant to be.", bg: "linear-gradient(135deg,#e11d48,#ff758f)", photo: "", y: -70 },
       { title: "White Coat Moment", cat: "MILESTONES", date: "Earned", note: "Seeing your name with Dr. in front of it will make everyone in our family tear up with pride.", bg: "linear-gradient(135deg,#590d22,#c9184a)", photo: "", y: 55 },
@@ -451,161 +453,6 @@
       { title: "Our Dream Courtyard", cat: "MILESTONES", date: "Soon", note: "Warm lights, books on the table, school bags by the door, and peace.", bg: "linear-gradient(135deg,#f12711,#f5af19)", y: -35 },
       { title: "Still My Favorite Person", cat: "US", date: "Birthday 2026", note: "Thank you for staying, growing, and letting me love you better every day.", bg: "linear-gradient(135deg,#1d1d1f,#e11d48)", y: 45 }
     ];
-
-    // 150 lines of motivation, love, NEET, NGO, 3 kids, and parents living together
-    const letterLines = [
-      "1. Happy birthday, Puggu—my favorite human, my strength, and my brightest chapter.",
-      "2. Before anything else, I want you to smile and know how deeply proud I am of you.",
-      "3. We have had misunderstandings these past months, and I own my part in every careless moment.",
-      "4. You deserve steadiness, gentleness, and respect—never jokes when your heart needs listening.",
-      "5. I am not asking you to be perfect; I am promising to show up calmer, wiser, and truer.",
-      "6. Our love was never meant to feel heavy—it is meant to be a shelter where both of us breathe.",
-      "7. When days get loud, remember how rare it is to find someone you want to build a whole life with.",
-      "8. Every repair we make is proof that we care enough to stay rather than walk away.",
-      "9. I see your heart even on the days you doubt it yourself.",
-      "10. I see the sacrifices you make quietly while everyone else only sees the clock.",
-      "11. Now let us talk about NEET—because the world is about to meet an extraordinary doctor.",
-      "12. Biology diagrams, chemistry reactions, physics numericals—none of them are bigger than your grit.",
-      "13. One low mock score does not erase your intelligence or your calling.",
-      "14. You do not need to win every single hour; you only need to keep returning to your desk.",
-      "15. Every late-night page you turn is saving a future patient's life.",
-      "16. Imagine the first time someone calls you Doctor with tears of relief in their eyes.",
-      "17. Imagine your stethoscope resting over a heart that beats with pure empathy.",
-      "18. You were born with a healer's instinct—NEET is just the key turning the lock.",
-      "19. Take your breaks without guilt, hydrate, breathe, and trust your preparation.",
-      "20. I will always cheer for your small wins as loudly as your biggest ranks.",
-      "21. Even when you feel behind, you are moving forward in ways you cannot measure yet.",
-      "22. Your mind is sharper than fear tries to make it sound.",
-      "23. Keep one honest target for today, finish it, and let that be enough.",
-      "24. I believe in your white coat before you ever pin the badge on.",
-      "25. And when you finally exhale after the exam, I will be right there celebrating you.",
-      "26. Beyond medicine, look at the dream we are carrying for our NGO.",
-      "27. We want to build something that turns 'someone should help' into 'we are helping.'",
-      "28. Your tenderness in medicine plus my systems and drive will move mountains.",
-      "29. Picture free health checkups in villages that have waited years for a kind voice.",
-      "30. Picture notebooks in children's hands, clean water, warm blankets, and dignity.",
-      "31. Our NGO will carry your signature—no ego, only real service.",
-      "32. Every person we lift will remind you why your hard work mattered.",
-      "33. We will teach our community that compassion is the highest form of intelligence.",
-      "34. One day we will look at an annual report and smile at how small our start was.",
-      "35. You are going to be the soul of every camp we run.",
-      "36. Now picture our future home—warm, sunlit, and full of life.",
-      "37. A big dining table where nobody is ever rushed out the door.",
-      "38. Bookshelves, plants, travel magnets, and the smell of fresh food.",
-      "39. And at the center of it all: our three children.",
-      "40. Three little voices calling you Mummy with complete trust.",
-      "41. Imagine teaching the eldest how to be brave and gentle at the same time.",
-      "42. Imagine the middle one bringing you crooked drawings and dandelion wishes.",
-      "43. Imagine the youngest falling asleep on your shoulder after a long day.",
-      "44. You will be the mother who heals scraped knees and bruised feelings with equal grace.",
-      "45. Our kids will grow up knowing what real partnership looks like.",
-      "46. They will see their parents apologize, forgive, laugh, and work hard together.",
-      "47. Family movie nights, messy kitchen baking, festival mornings, and bedtime stories.",
-      "48. Three kids who will brag to the whole world that their mom is a doctor.",
-      "49. And right beside them, our parents living with us—safe, honored, and cherished.",
-      "50. No loneliness in their old age, no distance, no feeling forgotten.",
-      "51. Morning walks with our parents, sharing updates and gentle teasing.",
-      "52. Watching your parents beam with pride as you check their BP with a smile.",
-      "53. Watching my parents treat you like the daughter they always prayed for.",
-      "54. A home where elders are blessings, never burdens.",
-      "55. Festival prayers with four generations standing in the same room.",
-      "56. That is the legacy we are building—not just wealth, but belonging.",
-      "57. Every time you feel overwhelmed today, zoom out to that living room.",
-      "58. You are worth every single mile of that journey.",
-      "59. Please smile right now—even a tiny one for the girl in the mirror.",
-      "60. Your laugh changes the weather in any room you enter.",
-      "61. Your eyes give away every honest feeling before you say a word.",
-      "62. Your stubbornness is actually loyalty in disguise.",
-      "63. You care so deeply that sometimes it hurts—and that is your superpower.",
-      "64. Never shrink your softness to survive a harsh world.",
-      "65. Let me carry the heavy logistics whenever you need to rest.",
-      "66. Let us replace assumptions with one simple question: 'What do you need right now?'",
-      "67. Let us retire sarcasm on bad days and choose plain kindness instead.",
-      "68. If I ever act silly when you are hurting, call me back to Earth gently.",
-      "69. I want to be the man who listens first and fixes second.",
-      "70. I want to be the partner who protects your study hours like sacred temple time.",
-      "71. I want to bring you hot tea, quiet encouragement, and zero pressure.",
-      "72. On your birthday, your only job is to feel celebrated.",
-      "73. You have survived every single hard day up to December 2026.",
-      "74. That is a 100% survival rate—not bad for someone who thinks she's fragile.",
-      "75. You are allowed to take up space, ask for help, and celebrate yourself.",
-      "76. Remember the girl who first dreamed of helping people? She is still in there.",
-      "77. She is wiser now, braver now, and closer than she thinks.",
-      "78. When the NEET syllabus feels endless, remember: one chapter at a time.",
-      "79. When NGO plans feel huge, remember: one family at a time.",
-      "80. When parenting feels loud, remember: one hug at a time.",
-      "81. When relationships feel tangled, remember: one honest conversation at a time.",
-      "82. We do not have to solve every tomorrow tonight.",
-      "83. Tonight is for gratitude, cake, and knowing you are loved.",
-      "84. I admire how you keep trying even when you're tired.",
-      "85. I admire your standards, your standards make both of us better.",
-      "86. I admire the future doctor, founder, mother, and daughter you are becoming.",
-      "87. May your rank surprise you in the best possible way.",
-      "88. May your clinic and NGO reach corners we haven't even mapped yet.",
-      "89. May our three kids always run to you first.",
-      "90. May our parents stay healthy, joyful, and proud under our roof.",
-      "91. May our bond grow deeper than any misunderstanding could ever touch.",
-      "92. I love your quirks, your pauses, your excitement, and your honesty.",
-      "93. I love the way you care about people who can't repay you.",
-      "94. I love that even in our hardest weeks, I still want it to be you.",
-      "95. You are not alone in this marathon—I am pacing right beside you.",
-      "96. If you stumble, I catch you without a lecture.",
-      "97. If you soar, I clap the loudest in the room.",
-      "98. Keep your head high, Puggu; your story is still rising.",
-      "99. Every page you read today is a brick in our hospital of hope.",
-      "100. Every act of patience today is a brick in our forever home.",
-      "101. You have a brilliance that doesn't need to compete with anyone.",
-      "102. Your pace is your pace—comparison is a thief you don't need to invite.",
-      "103. Breathe in confidence; breathe out the noise of yesterday.",
-      "104. Think of the Diwali lights in our future courtyard.",
-      "105. Think of three backpacks lined up by the door on a Monday morning.",
-      "106. Think of your parents smiling while reading our NGO's milestones.",
-      "107. Think of us ten years from now, holding coffee, still teasing each other.",
-      "108. We made it through the storms because the foundation was real.",
-      "109. Let's keep choosing clarity over ego, every single day.",
-      "110. Let's keep choosing each other even when we're sleepy or stressed.",
-      "111. You are my answered prayer and my favorite responsibility.",
-      "112. No matter how busy life gets, I will never stop noticing you.",
-      "113. Your dreams are valid, loud, achievable, and worth protecting.",
-      "114. You are going to save lives with your hands and change lives with your heart.",
-      "115. Take a deep breath—you are already doing enough today.",
-      "116. Let today be proof that you are deeply cherished.",
-      "117. Here is to late-night victories and early-morning peace.",
-      "118. Here is to white coats, NGO badges, and sticky fingerprints on the walls.",
-      "119. Here is to parents who feel younger because they live with their children.",
-      "120. Here is to a love that matures like good wine instead of fading.",
-      "121. I am sorry for every moment I made you feel unheard.",
-      "122. I am grateful for every moment you gave me another chance.",
-      "123. You make ordinary evenings feel like memories worth keeping.",
-      "124. Keep shining, keep studying, keep dreaming without apologies.",
-      "125. The best chapters of our life haven't even been written yet.",
-      "126. Whenever fear whispers 'what if,' answer with 'watch me.'",
-      "127. You are stronger than your worst mock test.",
-      "128. You are kinder than the hardest day you've faced.",
-      "129. Our future is bright because both of us are willing to grow.",
-      "130. Three kids, two sets of parents, one NGO, one stethoscope, one us.",
-      "131. Every single one of those dreams fits inside the life we're building.",
-      "132. Smile, Puggu—the universe is rooting for Dr. You.",
-      "133. I'm right here, steady and proud, through every season.",
-      "134. Thank you for being my home before we even got the keys.",
-      "135. Happy birthday to the woman who makes my future worth fighting for.",
-      "136. Today is yours—rest a little, laugh a lot, and feel how loved you are.",
-      "137. Tomorrow we go back to building—together, hand in hand.",
-      "138. No more carelessness from me; only presence, care, and respect.",
-      "139. No more self-doubt from you; only courage, focus, and grace.",
-      "140. Watch how proud you'll be when you look back at this year.",
-      "141. Watch how proud our kids will be of the mother who never quit.",
-      "142. Watch how proud our parents will be of the family we kept whole.",
-      "143. Happy birthday, my love, my future doctor, my partner in service.",
-      "144. May every candle you blow out turn into a real blessing.",
-      "145. I love you—in the past, in the present, and in every orbit ahead.",
-      "146. Always yours, always cheering, always building with you.",
-      "147. Keep going, Puggu—we are almost at the views.",
-      "148. Your heart is the greatest medicine we will ever have.",
-      "149. Here is to your brightest year yet.",
-      "150. Happy Birthday, Puggu."
-    ];
-    document.getElementById("letterText").textContent = letterLines.join("\n");
 
     function getMemoryView(idx) {
       const base = memories[idx];
