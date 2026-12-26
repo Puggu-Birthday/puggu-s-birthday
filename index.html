@@ -27,37 +27,24 @@
     }
 
     @media (pointer: fine) {
-      html, body, *, *::before, *::after {
-        cursor: none !important;
-      }
-      textarea, input {
-        cursor: text !important;
-        user-select: text;
-      }
+      html, body, *, *::before, *::after { cursor: none !important; }
+      textarea, input { cursor: text !important; user-select: text; }
     }
 
-    /* Curved grid backdrop */
     .grid-bg {
-      position: fixed;
-      inset: -12%;
+      position: fixed; inset: -12%;
       background-image:
         linear-gradient(to right, var(--grid) 1px, transparent 1px),
         linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
       background-size: 136px 136px;
       transform: perspective(760px) rotateX(10deg) scale(1.06);
-      pointer-events: none !important;
-      z-index: 0;
+      pointer-events: none !important; z-index: 0;
     }
 
-    /* Top/bottom radial edge-melt blur */
     .edge-blur-top, .edge-blur-bottom {
-      position: fixed;
-      left: 0; right: 0;
-      height: 92px;
-      pointer-events: none !important;
-      z-index: 35;
-      backdrop-filter: blur(11px);
-      -webkit-backdrop-filter: blur(11px);
+      position: fixed; left: 0; right: 0; height: 92px;
+      pointer-events: none !important; z-index: 35;
+      backdrop-filter: blur(11px); -webkit-backdrop-filter: blur(11px);
     }
     .edge-blur-top {
       top: 0;
@@ -70,188 +57,86 @@
       -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.92), transparent);
     }
 
-    /* Top HUD */
     header {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 18px 26px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      z-index: 60;
-      pointer-events: none;
+      position: fixed; top: 0; left: 0; right: 0;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 18px 26px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+      z-index: 60; pointer-events: none;
     }
     header > * { pointer-events: auto; }
 
     .brand-clocks { display: flex; align-items: center; gap: 24px; }
     .logo {
-      font-size: 16px;
-      font-weight: 900;
-      letter-spacing: -0.04em;
-      border: 2px solid var(--ink);
-      padding: 2px 12px;
-      border-radius: 999px;
+      font-size: 16px; font-weight: 900; letter-spacing: -0.04em;
+      border: 2px solid var(--ink); padding: 2px 12px; border-radius: 999px;
       background: rgba(255,255,255,0.88);
     }
-    .clocks {
-      display: flex;
-      gap: 18px;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
+    .clocks { display: flex; gap: 18px; color: var(--muted); font-variant-numeric: tabular-nums; }
     .clocks span b { color: var(--ink); }
 
     nav {
-      display: flex;
-      gap: 20px;
-      background: rgba(255,255,255,0.82);
-      padding: 5px 14px;
-      border-radius: 999px;
+      display: flex; gap: 10px; flex-wrap: wrap;
+      background: rgba(255,255,255,0.86); padding: 5px 12px; border-radius: 999px;
     }
-    nav a { color: var(--ink); text-decoration: none; }
+    nav a {
+      color: var(--ink); text-decoration: none; padding: 3px 8px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
     nav a:hover { color: var(--accent); }
+    nav a.locked { opacity: 0.65; border: 1px dashed rgba(225, 29, 72, 0.45); }
+    .gift-timer { font-variant-numeric: tabular-nums; color: var(--accent); }
 
     .sound-btn {
-      background: rgba(255,255,255,0.88);
-      border: none;
-      font: inherit;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 10px;
-      border-radius: 999px;
+      background: rgba(255,255,255,0.88); border: none; font: inherit; font-weight: 800;
+      display: flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 999px;
     }
-    .sound-btn::after {
-      content: "";
-      width: 14px;
-      height: 1.5px;
-      background: var(--ink);
-    }
+    .sound-btn::after { content: ""; width: 14px; height: 1.5px; background: var(--ink); }
 
-    /* Frameless, static, large center cutout / 3D model */
-    .hero-center,
-    .hero-center * {
-      pointer-events: none !important;
-    }
-    .hero-center {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 22;
-    }
+    .hero-center, .hero-center * { pointer-events: none !important; }
+    .hero-center { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 22; }
     .hero-girl-3d {
-      width: min(64vw, 600px);
-      height: min(82vh, 760px);
-      --poster-color: transparent;
-      background: transparent;
+      width: min(64vw, 600px); height: min(82vh, 760px);
+      --poster-color: transparent; background: transparent;
       filter: drop-shadow(0 28px 55px rgba(225, 29, 72, 0.18));
     }
     .hero-girl-img {
-      max-width: min(64vw, 600px);
-      max-height: min(82vh, 760px);
-      width: auto;
-      height: auto;
-      object-fit: contain;
+      max-width: min(64vw, 600px); max-height: min(82vh, 760px);
+      width: auto; height: auto; object-fit: contain;
       filter: drop-shadow(0 28px 55px rgba(225, 29, 72, 0.22));
     }
 
-    /* Left dedication */
-    .clients {
-      position: fixed;
-      left: 34px;
-      top: 47%;
-      z-index: 50;
-      pointer-events: none;
-    }
-    .clients p {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-    .client-logos {
-      display: flex;
-      gap: 16px;
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-    }
+    .clients { position: fixed; left: 34px; top: 47%; z-index: 50; pointer-events: none; }
+    .clients p { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 10px; }
+    .client-logos { display: flex; gap: 16px; font-size: 13px; font-weight: 900; letter-spacing: -0.02em; }
 
-    /* Right filters */
     .filters {
-      position: fixed;
-      right: 34px;
-      top: 50%;
-      transform: translateY(-50%);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      z-index: 50;
+      position: fixed; right: 34px; top: 50%; transform: translateY(-50%);
+      display: flex; flex-direction: column; gap: 8px; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.05em; z-index: 50;
     }
     .filter-item {
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(255,255,255,0.78);
-      padding: 3px 8px;
-      border-radius: 4px;
+      color: var(--muted); display: flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.78); padding: 3px 8px; border-radius: 4px;
     }
     .filter-item.active, .filter-item:hover { color: var(--ink); }
     .filter-item.active::before { content: "▸"; font-size: 10px; color: var(--accent); }
 
-    /* 3D Cylindrical Stage */
     .scene {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      perspective: 1380px;
-      z-index: 26;
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      perspective: 1380px; z-index: 26;
     }
-
-    .cylinder {
-      position: relative;
-      width: 200px;
-      height: 255px;
-      transform-style: preserve-3d;
-      will-change: transform;
-    }
+    .cylinder { position: relative; width: 200px; height: 255px; transform-style: preserve-3d; will-change: transform; }
 
     .card {
-      position: absolute;
-      width: 200px;
-      height: 255px;
-      border-radius: 12px;
-      padding: 16px;
-      color: #fff;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      background-size: cover;
-      background-position: center;
+      position: absolute; width: 200px; height: 255px; border-radius: 12px; padding: 16px;
+      color: #fff; display: flex; flex-direction: column; justify-content: flex-end;
+      background-size: cover; background-position: center;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
-      backface-visibility: visible;
-      transform-style: preserve-3d;
-      will-change: transform, filter, opacity;
-      pointer-events: auto;
-      overflow: hidden;
+      backface-visibility: visible; transform-style: preserve-3d;
+      will-change: transform, filter, opacity; pointer-events: auto; overflow: hidden;
     }
     .card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
+      content: ""; position: absolute; inset: 0;
       background: linear-gradient(to top, rgba(15, 8, 12, 0.72), rgba(15, 8, 12, 0.08));
       pointer-events: none;
     }
@@ -260,28 +145,14 @@
     .card small { font-size: 10px; letter-spacing: 0.09em; opacity: 0.88; text-transform: uppercase; }
     .card h3 { font-size: 17px; line-height: 1.05; letter-spacing: -0.02em; margin-top: 3px; }
 
-    /* Zero-G Floating Cards */
     .zg-card {
-      position: fixed;
-      width: 175px;
-      height: 215px;
-      border-radius: 12px;
-      padding: 15px;
-      color: #fff;
-      display: none;
-      flex-direction: column;
-      justify-content: flex-end;
-      background-size: cover;
-      background-position: center;
-      box-shadow: 0 18px 42px rgba(0,0,0,0.22);
-      z-index: 30;
-      will-change: transform;
-      overflow: hidden;
+      position: fixed; width: 175px; height: 215px; border-radius: 12px; padding: 15px;
+      color: #fff; display: none; flex-direction: column; justify-content: flex-end;
+      background-size: cover; background-position: center;
+      box-shadow: 0 18px 42px rgba(0,0,0,0.22); z-index: 30; will-change: transform; overflow: hidden;
     }
     .zg-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
+      content: ""; position: absolute; inset: 0;
       background: linear-gradient(to top, rgba(15, 8, 12, 0.72), rgba(15, 8, 12, 0.08));
       pointer-events: none;
     }
@@ -289,88 +160,41 @@
     body.zg-active .scene { display: none; }
     body.zg-active .zg-card { display: flex; }
 
-    /* Bottom HUD */
     footer {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 18px 26px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      z-index: 60;
-      pointer-events: none;
+      position: fixed; bottom: 0; left: 0; right: 0;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 18px 26px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+      z-index: 60; pointer-events: none;
     }
     footer > * { pointer-events: auto; }
-
     .footer-meta { display: flex; align-items: center; gap: 18px; }
     .scroll-cue { color: var(--muted); }
 
     .zg-toggle {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: rgba(255,255,255,0.88);
-      padding: 5px 12px;
-      border-radius: 999px;
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(255,255,255,0.88); padding: 5px 12px; border-radius: 999px;
     }
     .switch {
-      width: 34px;
-      height: 18px;
-      border-radius: 999px;
-      border: 1.5px solid var(--ink);
-      position: relative;
-      transition: background 0.2s;
+      width: 34px; height: 18px; border-radius: 999px; border: 1.5px solid var(--ink);
+      position: relative; transition: background 0.2s;
     }
     .switch::after {
-      content: "";
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: var(--ink);
-      position: absolute;
-      top: 1.5px;
-      left: 2px;
-      transition: transform 0.2s, background 0.2s;
+      content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--ink);
+      position: absolute; top: 1.5px; left: 2px; transition: transform 0.2s, background 0.2s;
     }
     body.zg-active .switch { background: var(--accent); border-color: var(--accent); }
-    body.zg-active .switch::after {
-      transform: translateX(15px);
-      background: #fff;
-    }
+    body.zg-active .switch::after { transform: translateX(15px); background: #fff; }
 
-    /* Cake & sparkle trail overlay */
-    .trail-layer,
-    .trail-layer * {
-      pointer-events: none !important;
-    }
-    .trail-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      overflow: hidden;
-    }
+    .trail-layer, .trail-layer * { pointer-events: none !important; }
+    .trail-layer { position: fixed; inset: 0; z-index: 80; overflow: hidden; }
     .trail-particle {
-      position: fixed;
-      left: 0;
-      top: 0;
-      transform: translate(-50%, -50%);
-      will-change: transform, opacity;
-      filter: drop-shadow(0 6px 14px rgba(225, 29, 72, 0.24));
+      position: fixed; left: 0; top: 0; transform: translate(-50%, -50%);
+      will-change: transform, opacity; filter: drop-shadow(0 6px 14px rgba(225, 29, 72, 0.24));
     }
 
-    /* Always-on-top DOM heart cursor */
     #customHeartCursor {
-      position: fixed;
-      left: 0;
-      top: 0;
-      width: 28px;
-      height: 28px;
-      pointer-events: none !important;
-      z-index: 99999;
-      opacity: 0;
+      position: fixed; left: 0; top: 0; width: 28px; height: 28px;
+      pointer-events: none !important; z-index: 99999; opacity: 0;
       transform: translate3d(-120px, -120px, 0) translate(-50%, -50%) scale(1);
       transition: transform 90ms ease-out, opacity 120ms ease-out;
       filter: drop-shadow(0 4px 10px rgba(225, 29, 72, 0.35));
@@ -380,84 +204,36 @@
       transform: translate3d(var(--cx, -120px), var(--cy, -120px), 0) translate(-50%, -50%) scale(1.18);
     }
 
-    /* Memory & Letter Modals */
     .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(255, 249, 251, 0.94);
-      backdrop-filter: blur(8px);
-      z-index: 100;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      gap: 18px;
-      padding: 24px;
+      position: fixed; inset: 0; background: rgba(255, 249, 251, 0.94);
+      backdrop-filter: blur(8px); z-index: 100; display: none;
+      align-items: center; justify-content: center; flex-direction: column; gap: 18px; padding: 24px;
     }
     .modal.open { display: flex; }
     .modal-box {
-      width: min(540px, 92vw);
-      min-height: 340px;
-      border-radius: 16px;
-      color: #fff;
-      padding: 30px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      background-size: cover;
-      background-position: center;
-      box-shadow: 0 30px 80px rgba(0,0,0,0.22);
-      position: relative;
-      overflow: hidden;
+      width: min(540px, 92vw); min-height: 340px; border-radius: 16px; color: #fff;
+      padding: 30px; display: flex; flex-direction: column; justify-content: space-between;
+      background-size: cover; background-position: center;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.22); position: relative; overflow: hidden;
     }
     .modal-box::before {
-      content: "";
-      position: absolute;
-      inset: 0;
+      content: ""; position: absolute; inset: 0;
       background: linear-gradient(to top, rgba(15, 8, 12, 0.8), rgba(15, 8, 12, 0.22));
       pointer-events: none;
     }
     .modal-box > * { position: relative; z-index: 1; }
     .modal-textarea, .modal-input {
-      width: 100%;
-      margin-top: 10px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.45);
-      background: rgba(0,0,0,0.42);
-      color: #fff;
-      padding: 10px 12px;
-      font: inherit;
-      font-size: 13px;
-      line-height: 1.5;
+      width: 100%; margin-top: 10px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.45); background: rgba(0,0,0,0.42);
+      color: #fff; padding: 10px 12px; font: inherit; font-size: 13px; line-height: 1.5;
     }
     .modal-textarea { min-height: 86px; resize: vertical; }
-    .letter-card {
-      width: min(560px, 92vw);
-      border-radius: 18px;
-      background: #fff;
-      color: var(--ink);
-      padding: 32px;
-      box-shadow: 0 30px 80px rgba(225, 29, 72, 0.14);
-      border: 1px solid rgba(225, 29, 72, 0.15);
-    }
-    .letter-card h2 { font-size: 26px; letter-spacing: -0.03em; margin-bottom: 12px; }
-    .letter-card p { font-size: 15px; line-height: 1.65; color: #3a2b32; margin-bottom: 12px; }
     .modal-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
     .modal-actions button {
-      background: var(--ink);
-      color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
+      background: var(--ink); color: #fff; border: none; padding: 10px 16px;
+      border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
     }
-    .modal-actions button.outline {
-      background: transparent;
-      color: var(--ink);
-      border: 1.5px solid var(--ink);
-    }
+    .modal-actions button.outline { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); }
 
     @media (max-width: 780px) {
       .clocks, .clients, .scroll-cue { display: none; }
@@ -480,10 +256,10 @@
         <span>DAYS TOGETHER <b id="days-counter">--</b></span>
       </div>
     </div>
-    <nav>
-      <a data-filter="ALL">MEMORIES</a>
-      <a data-filter="TRIPS">TRIPS</a>
-      <a id="openLetterBtn">LOVE NOTE</a>
+    <nav id="giftNav">
+      <a class="gift-link" data-gift="1" data-hour="6" href="./gift-1.html">GIFT 1 · 6AM <span class="gift-timer" data-timer="1">--:--:--</span></a>
+      <a class="gift-link" data-gift="2" data-hour="12" href="./gift-2.html">GIFT 2 · 12PM <span class="gift-timer" data-timer="2">--:--:--</span></a>
+      <a class="gift-link" data-gift="3" data-hour="18" href="./gift-3.html">GIFT 3 · 6PM <span class="gift-timer" data-timer="3">--:--:--</span></a>
     </nav>
     <button class="sound-btn" id="soundBtn">SOUND OFF</button>
   </header>
@@ -547,15 +323,12 @@
   <div id="customHeartCursor" aria-hidden="true">
     <svg viewBox="0 0 28 28" width="28" height="28" xmlns="http://www.w3.org/2000/svg">
       <path
-        fill="#e11d48"
-        stroke="#ffffff"
-        stroke-width="1.8"
+        fill="#e11d48" stroke="#ffffff" stroke-width="1.8"
         d="M14 25.1C14 25.1 3.2 18.2 3.2 10.6C3.2 6.5 6.2 3.6 9.8 3.6C11.9 3.6 13.3 4.7 14 5.9C14.7 4.7 16.1 3.6 18.2 3.6C21.8 3.6 24.8 6.5 24.8 10.6C24.8 18.2 14 25.1 14 25.1Z"
       />
     </svg>
   </div>
 
-  <!-- Memory Note Modal -->
   <div class="modal" id="modal">
     <div class="modal-box" id="modalBox">
       <div style="display:flex;justify-content:space-between;gap:12px;">
@@ -578,23 +351,59 @@
     </div>
   </div>
 
-  <!-- Love Letter Modal -->
-  <div class="modal" id="letterModal">
-    <div class="letter-card">
-      <small style="color: var(--accent); font-weight: 800; letter-spacing: 0.08em;">FOR PUGGU</small>
-      <h2>Happy Birthday, My Love</h2>
-      <p>Every orbit around the sun feels brighter with you in it. Thank you for the laughs, the late-night calls, and every quiet moment in between.</p>
-      <p>Here is to another year of adventures, inside jokes, and memories we haven't even made yet.</p>
-    </div>
-    <div class="modal-actions">
-      <button id="closeLetterBtn">BACK TO ORBIT</button>
-    </div>
-  </div>
-
   <script>
     const TOGETHER_SINCE = "2025-01-01";
     const STORAGE_KEY = "puggu_memories_v2";
     const savedData = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    const previewMode = new URLSearchParams(location.search).get("preview") === "1";
+
+    const gifts = [
+      { id: 1, hour: 6,  href: "./gift-1.html", label: "GIFT 1 · 6AM" },
+      { id: 2, hour: 12, href: "./gift-2.html", label: "GIFT 2 · 12PM" },
+      { id: 3, hour: 18, href: "./gift-3.html", label: "GIFT 3 · 6PM" }
+    ];
+
+    function fmtCountdown(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+      const s = String(totalSec % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function updateGifts() {
+      const now = new Date();
+      gifts.forEach((g) => {
+        const link = document.querySelector(`.gift-link[data-gift="${g.id}"]`);
+        const timerEl = document.querySelector(`.gift-timer[data-timer="${g.id}"]`);
+        if (!link || !timerEl) return;
+        const startToday = new Date(now);
+        startToday.setHours(g.hour, 0, 0, 0);
+        const unlocked = previewMode || now >= startToday;
+        link.classList.toggle("locked", !unlocked);
+        link.dataset.unlocked = unlocked ? "1" : "0";
+        link.href = previewMode ? `${g.href}?preview=1` : g.href;
+        timerEl.textContent = unlocked ? "OPEN" : fmtCountdown(startToday - now);
+      });
+    }
+
+    document.querySelectorAll(".gift-link").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        const id = Number(link.dataset.gift);
+        const g = gifts.find((x) => x.id === id);
+        if (!g) return;
+        const unlocked = link.dataset.unlocked === "1" || previewMode;
+        if (!unlocked) {
+          e.preventDefault();
+          const now = new Date();
+          const startToday = new Date(now);
+          startToday.setHours(g.hour, 0, 0, 0);
+          alert(`${g.label} unlocks in ${fmtCountdown(startToday - now)}.`);
+        }
+      });
+    });
+    updateGifts();
+    setInterval(updateGifts, 1000);
 
     const memories = [
       { title: "Where It All Started", cat: "FIRSTS", date: "Day 1", note: "The day everything changed.", bg: "linear-gradient(135deg,#ff758f,#ff7eb3)", photo: "", y: -70 },
@@ -605,8 +414,8 @@
       { title: "Weekend Escape", cat: "TRIPS", date: "Getaway", note: "Take me back to this afternoon.", bg: "linear-gradient(135deg,#0f2027,#2c5364)", photo: "", y: 32 },
       { title: "Rainy Day Playlist", cat: "FAVORITES", date: "On Loop", note: "On repeat forever.", bg: "linear-gradient(135deg,#3a1c71,#d76d77)", photo: "", y: -50 },
       { title: "Puchka Moments", cat: "INSIDE JOKES", date: "Street Side", note: "Zero regrets.", bg: "linear-gradient(135deg,#d90429,#ff758f)", photo: "", y: 60 },
-      { title: "Wish #1 For This Year", cat: "WISHES", date: "2026", note: "More travel, less stress, all your dreams.", bg: "linear-gradient(135deg,#f12711,#f5af19)", photo: "", y: -35 },
-      { title: "Always Your Safe Place", cat: "WISHES", date: "Forever", note: "Happy birthday, Puggu.", bg: "linear-gradient(135deg,#1d1d1f,#e11d48)", photo: "", y: 45 }
+      { title: "Wish #1 For This Year", cat: "WISHES", date: "2026", note: "More travel, less stress, all your dreams.", bg: "linear-gradient(135deg,#f12711,#f5af19)", y: -35 },
+      { title: "Always Your Safe Place", cat: "WISHES", date: "Forever", note: "Happy birthday, Puggu.", bg: "linear-gradient(135deg,#1d1d1f,#e11d48)", y: 45 }
     ];
 
     function getMemoryView(idx) {
@@ -616,12 +425,7 @@
       const background = photo
         ? `url("${photo.replace(/"/g, "%22")}") center/cover no-repeat, ${base.bg}`
         : base.bg;
-      return {
-        ...base,
-        note: override.note ?? base.note,
-        photo,
-        background
-      };
+      return { ...base, note: override.note ?? base.note, photo, background };
     }
 
     const cylinder = document.getElementById("cylinder");
@@ -633,24 +437,18 @@
     let radius = Math.min(window.innerWidth * 0.38, 520);
     const step = 360 / memories.length;
 
-    let soundOn = false;
-    let audioCtx = null;
-    let activeCategory = "ALL";
-    let activeIndex = 0;
+    let soundOn = false, audioCtx = null, activeCategory = "ALL", activeIndex = 0;
 
     function beep(freq = 520, dur = 0.04) {
       if (!soundOn) return;
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = freq;
+      osc.type = "sine"; osc.frequency.value = freq;
       gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
     }
 
     soundBtn.addEventListener("click", () => {
@@ -663,10 +461,8 @@
       const now = new Date();
       document.getElementById("clock-local").textContent =
         now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-
       const start = new Date(TOGETHER_SINCE + "T00:00:00");
-      const days = Math.max(0, Math.floor((now - start) / 86400000));
-      document.getElementById("days-counter").textContent = days;
+      document.getElementById("days-counter").textContent = Math.max(0, Math.floor((now - start) / 86400000));
     }
     updateHud();
     setInterval(updateHud, 30000);
@@ -675,25 +471,15 @@
     let targetRotY = 0, currentRotY = 0, spinVelocity = 0;
     let targetTiltX = -4, currentTiltX = -4;
     let scrollBoostTimer = 0, isDraggingCyl = false, lastX = 0, time = 0;
-    const baseDrift = -0.09;
-    const MAX_SPIN_VELOCITY = 26;
+    const baseDrift = -0.09, MAX_SPIN_VELOCITY = 26;
 
     const cylCards = memories.map((m, i) => {
       const el = document.createElement("div");
       el.className = "card";
       el.style.background = getMemoryView(i).background;
       el.innerHTML = `<small>${m.cat}</small><h3>${m.title}</h3>`;
-      el.addEventListener("pointerdown", (e) => {
-        e.stopPropagation();
-        dragStartX = e.clientX;
-        dragStartY = e.clientY;
-        didDrag = false;
-      });
-      el.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (didDrag) return;
-        openModal(i);
-      });
+      el.addEventListener("pointerdown", (e) => { e.stopPropagation(); dragStartX = e.clientX; dragStartY = e.clientY; didDrag = false; });
+      el.addEventListener("click", (e) => { e.stopPropagation(); if (!didDrag) openModal(i); });
       cylinder.appendChild(el);
       return { el, angle: i * step, baseY: m.y, phase: i * 0.85, cat: m.cat };
     });
@@ -704,42 +490,27 @@
       el.style.background = getMemoryView(i).background;
       el.innerHTML = `<small>${m.cat}</small><h3>${m.title}</h3>`;
       document.body.appendChild(el);
-
       const state = {
         el, cat: m.cat, index: i,
         x: (0.12 + (i % 5) * 0.18) * window.innerWidth,
         y: (0.14 + Math.floor(i / 5) * 0.52) * window.innerHeight,
-        vx: (Math.random() - 0.5) * 4.2,
-        vy: (Math.random() - 0.5) * 4.2,
-        angle: (i % 2 === 0 ? -1 : 1) * (4 + (i % 5)),
-        va: (Math.random() - 0.5) * 0.65,
+        vx: (Math.random() - 0.5) * 4.2, vy: (Math.random() - 0.5) * 4.2,
+        angle: (i % 2 === 0 ? -1 : 1) * (4 + (i % 5)), va: (Math.random() - 0.5) * 0.65,
         dragging: false, moved: false, ox: 0, oy: 0, sx: 0, sy: 0
       };
-
       el.addEventListener("pointerdown", (e) => {
-        e.stopPropagation();
-        state.dragging = true;
-        state.moved = false;
-        state.sx = e.clientX;
-        state.sy = e.clientY;
-        state.ox = e.clientX - state.x;
-        state.oy = e.clientY - state.y;
+        e.stopPropagation(); state.dragging = true; state.moved = false;
+        state.sx = e.clientX; state.sy = e.clientY; state.ox = e.clientX - state.x; state.oy = e.clientY - state.y;
         el.setPointerCapture(e.pointerId);
       });
       el.addEventListener("pointermove", (e) => {
         if (!state.dragging) return;
-        const nx = e.clientX - state.ox;
-        const ny = e.clientY - state.oy;
-        state.vx = (nx - state.x) * 0.45;
-        state.vy = (ny - state.y) * 0.45;
+        const nx = e.clientX - state.ox, ny = e.clientY - state.oy;
+        state.vx = (nx - state.x) * 0.45; state.vy = (ny - state.y) * 0.45;
         if (Math.hypot(e.clientX - state.sx, e.clientY - state.sy) > 6) state.moved = true;
-        state.x = nx;
-        state.y = ny;
+        state.x = nx; state.y = ny;
       });
-      el.addEventListener("pointerup", () => {
-        if (state.dragging && !state.moved) openModal(state.index);
-        state.dragging = false;
-      });
+      el.addEventListener("pointerup", () => { if (state.dragging && !state.moved) openModal(state.index); state.dragging = false; });
       return state;
     });
 
@@ -751,88 +522,48 @@
 
     function setFilter(cat) {
       activeCategory = cat;
-      document.querySelectorAll(".filter-item").forEach((f) => {
-        f.classList.toggle("active", f.dataset.cat === cat);
-      });
+      document.querySelectorAll(".filter-item").forEach((f) => f.classList.toggle("active", f.dataset.cat === cat));
       cylCards.forEach((c) => c.el.classList.toggle("filtered-out", cat !== "ALL" && c.cat !== cat));
       zgCards.forEach((c) => c.el.style.opacity = (cat !== "ALL" && c.cat !== cat) ? "0.14" : "1");
       beep(620, 0.04);
     }
+    document.querySelectorAll(".filter-item").forEach((item) => item.addEventListener("click", () => setFilter(item.dataset.cat)));
 
-    document.querySelectorAll(".filter-item").forEach((item) => {
-      item.addEventListener("click", () => setFilter(item.dataset.cat));
-    });
-    document.querySelectorAll("nav a[data-filter]").forEach((link) => {
-      link.addEventListener("click", () => setFilter(link.dataset.filter));
-    });
-
-    window.addEventListener("resize", () => {
-      radius = Math.min(window.innerWidth * 0.38, 520);
-    });
-
+    window.addEventListener("resize", () => { radius = Math.min(window.innerWidth * 0.38, 520); });
     window.addEventListener("wheel", (e) => {
       if (document.body.classList.contains("zg-active")) return;
-      const dir = e.deltaY >= 0 ? -1 : 1;
-      const mag = Math.min(Math.abs(e.deltaY), 260);
-      const impulse = dir * (0.45 + Math.pow(mag / 55, 1.38) * 2.8);
-      spinVelocity = Math.max(-MAX_SPIN_VELOCITY, Math.min(MAX_SPIN_VELOCITY, spinVelocity + impulse));
-      targetRotY += dir * mag * 0.22;
-      scrollBoostTimer = 18;
-      beep(400 + Math.min(mag, 220), 0.02);
+      const dir = e.deltaY >= 0 ? -1 : 1, mag = Math.min(Math.abs(e.deltaY), 260);
+      spinVelocity = Math.max(-MAX_SPIN_VELOCITY, Math.min(MAX_SPIN_VELOCITY, spinVelocity + dir * (0.45 + Math.pow(mag / 55, 1.38) * 2.8)));
+      targetRotY += dir * mag * 0.22; scrollBoostTimer = 18; beep(400 + Math.min(mag, 220), 0.02);
     }, { passive: true });
 
     scene.addEventListener("pointerdown", (e) => {
       if (e.target.closest(".card")) return;
-      dragStartX = e.clientX;
-      dragStartY = e.clientY;
-      didDrag = false;
-      isDraggingCyl = true;
-      lastX = e.clientX;
+      dragStartX = e.clientX; dragStartY = e.clientY; didDrag = false; isDraggingCyl = true; lastX = e.clientX;
     });
 
     function moveHeartCursor(x, y) {
       if (!heartCursor) return;
-      heartCursor.style.setProperty("--cx", `${x}px`);
-      heartCursor.style.setProperty("--cy", `${y}px`);
+      heartCursor.style.setProperty("--cx", `${x}px`); heartCursor.style.setProperty("--cy", `${y}px`);
       heartCursor.classList.add("active");
       heartCursor.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(${heartCursor.classList.contains("grabbing") ? 1.18 : 1})`;
     }
 
     window.addEventListener("pointermove", (e) => {
       moveHeartCursor(e.clientX, e.clientY);
-
-      const ny = e.clientY / window.innerHeight - 0.5;
-      targetTiltX = ny * -14;
+      targetTiltX = (e.clientY / window.innerHeight - 0.5) * -14;
       if (isDraggingCyl) {
         if (Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 6) didDrag = true;
         const dx = e.clientX - lastX;
         spinVelocity = Math.max(-MAX_SPIN_VELOCITY, Math.min(MAX_SPIN_VELOCITY, spinVelocity + dx * 0.14));
-        targetRotY += dx * 0.35;
-        lastX = e.clientX;
+        targetRotY += dx * 0.35; lastX = e.clientX;
       }
     }, { passive: true });
 
-    window.addEventListener("pointerleave", () => {
-      if (heartCursor) heartCursor.classList.remove("active", "grabbing");
-    });
-
-    window.addEventListener("pointerup", () => {
-      isDraggingCyl = false;
-      if (heartCursor) heartCursor.classList.remove("grabbing");
-    });
-
-    zgToggle.addEventListener("click", () => {
-      const active = document.body.classList.toggle("zg-active");
-      beep(active ? 760 : 340, 0.08);
-    });
-
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      document.body.classList.remove("zg-active");
-      setFilter("ALL");
-      spinVelocity = 0;
-      targetRotY = 0;
-      beep(440, 0.06);
-    });
+    window.addEventListener("pointerleave", () => { if (heartCursor) heartCursor.classList.remove("active", "grabbing"); });
+    window.addEventListener("pointerup", () => { isDraggingCyl = false; if (heartCursor) heartCursor.classList.remove("grabbing"); });
+    zgToggle.addEventListener("click", () => { const active = document.body.classList.toggle("zg-active"); beep(active ? 760 : 340, 0.08); });
+    document.getElementById("resetBtn").addEventListener("click", () => { document.body.classList.remove("zg-active"); setFilter("ALL"); spinVelocity = 0; targetRotY = 0; beep(440, 0.06); });
 
     const modal = document.getElementById("modal");
     const modalBox = document.getElementById("modalBox");
@@ -846,177 +577,76 @@
     const saveNoteBtn = document.getElementById("saveNoteBtn");
 
     function setEditMode(editing) {
-      modalNote.hidden = editing;
-      modalNoteInput.hidden = !editing;
-      modalPhotoInput.hidden = !editing;
-      editNoteBtn.hidden = editing;
-      saveNoteBtn.hidden = !editing;
+      modalNote.hidden = editing; modalNoteInput.hidden = !editing; modalPhotoInput.hidden = !editing;
+      editNoteBtn.hidden = editing; saveNoteBtn.hidden = !editing;
       if (editing) modalNoteInput.focus();
     }
-
     function openModal(idx) {
       activeIndex = (idx + memories.length) % memories.length;
       const view = getMemoryView(activeIndex);
-      modalBox.style.background = view.background;
-      modalCat.textContent = view.cat;
-      modalDate.textContent = view.date || "";
-      modalTitle.textContent = view.title;
-      modalNote.textContent = view.note;
-      modalNoteInput.value = view.note;
-      modalPhotoInput.value = view.photo;
-      setEditMode(false);
-      modal.classList.add("open");
-      beep(700, 0.06);
+      modalBox.style.background = view.background; modalCat.textContent = view.cat;
+      modalDate.textContent = view.date || ""; modalTitle.textContent = view.title;
+      modalNote.textContent = view.note; modalNoteInput.value = view.note; modalPhotoInput.value = view.photo;
+      setEditMode(false); modal.classList.add("open"); beep(700, 0.06);
     }
-
     editNoteBtn.onclick = () => setEditMode(true);
     saveNoteBtn.onclick = () => {
-      const updatedNote = modalNoteInput.value.trim() || memories[activeIndex].note;
-      const updatedPhoto = modalPhotoInput.value.trim();
-      savedData[activeIndex] = { note: updatedNote, photo: updatedPhoto };
+      savedData[activeIndex] = { note: modalNoteInput.value.trim() || memories[activeIndex].note, photo: modalPhotoInput.value.trim() };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(savedData));
-      refreshCardBackgrounds(activeIndex);
-      openModal(activeIndex);
-      beep(780, 0.06);
+      refreshCardBackgrounds(activeIndex); openModal(activeIndex); beep(780, 0.06);
     };
-
     document.getElementById("closeBtn").onclick = () => modal.classList.remove("open");
     document.getElementById("prevBtn").onclick = () => openModal(activeIndex - 1);
     document.getElementById("nextBtn").onclick = () => openModal(activeIndex + 1);
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape") modal.classList.remove("open"); });
 
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) modal.classList.remove("open");
-    });
-
-    const letterModal = document.getElementById("letterModal");
-    document.getElementById("openLetterBtn").onclick = () => {
-      letterModal.classList.add("open");
-      beep(740, 0.07);
-    };
-    document.getElementById("closeLetterBtn").onclick = () => letterModal.classList.remove("open");
-    letterModal.addEventListener("click", (e) => {
-      if (e.target === letterModal) letterModal.classList.remove("open");
-    });
-
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        modal.classList.remove("open");
-        letterModal.classList.remove("open");
-      }
-    });
-
-    // Heart cursor cake & sparkle trail + click burst
     (() => {
       const layer = document.getElementById("trailLayer");
       if (!layer) return;
-
-      const MAX_PARTICLES = 36;
-      const pool = [];
+      const MAX_PARTICLES = 36, pool = [];
       let lastX = null, lastY = null, lastSpawn = 0, seq = 0;
 
       function makeCakeSvg(variant) {
         const icing = variant % 2 === 0 ? "#ff758f" : "#ffd166";
         const flame = variant % 3 === 0 ? "#ffbe0b" : "#ff4d8d";
-        return `
-          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="14.5" y="4" width="3" height="6" rx="1.5" fill="#fff"/>
-            <path d="M16 1.5C17.4 3.4 18.2 4.7 18.2 5.9C18.2 7.2 17.2 8.1 16 8.1C14.8 8.1 13.8 7.2 13.8 5.9C13.8 4.7 14.6 3.4 16 1.5Z" fill="${flame}"/>
-            <rect x="5" y="15" width="22" height="12" rx="4" fill="#fff0f5" stroke="#e11d48" stroke-width="1.6"/>
-            <path d="M5 17.5C5 13.8 8.2 11 16 11C23.8 11 27 13.8 27 17.5C27 19.3 25.4 20.2 24 19.3C22.7 18.4 21.3 18.4 20 19.5C18.7 20.6 17.3 20.6 16 19.5C14.7 18.4 13.3 18.4 12 19.5C10.7 20.6 9.3 20.6 8 19.5C6.5 18.3 5 19.3 5 17.5Z" fill="${icing}" stroke="#e11d48" stroke-width="1.4"/>
-            <circle cx="11" cy="23.5" r="1.3" fill="#e11d48"/>
-            <circle cx="16" cy="23.5" r="1.3" fill="#fb8500"/>
-            <circle cx="21" cy="23.5" r="1.3" fill="#e11d48"/>
-          </svg>`;
+        return `<svg width="26" height="26" viewBox="0 0 32 32" fill="none"><rect x="14.5" y="4" width="3" height="6" rx="1.5" fill="#fff"/><path d="M16 1.5C17.4 3.4 18.2 4.7 18.2 5.9C18.2 7.2 17.2 8.1 16 8.1C14.8 8.1 13.8 7.2 13.8 5.9C13.8 4.7 14.6 3.4 16 1.5Z" fill="${flame}"/><rect x="5" y="15" width="22" height="12" rx="4" fill="#fff0f5" stroke="#e11d48" stroke-width="1.6"/><path d="M5 17.5C5 13.8 8.2 11 16 11C23.8 11 27 13.8 27 17.5C27 19.3 25.4 20.2 24 19.3C22.7 18.4 21.3 18.4 20 19.5C18.7 20.6 17.3 20.6 16 19.5C14.7 18.4 13.3 18.4 12 19.5C10.7 20.6 9.3 20.6 8 19.5C6.5 18.3 5 19.3 5 17.5Z" fill="${icing}" stroke="#e11d48" stroke-width="1.4"/><circle cx="11" cy="23.5" r="1.3" fill="#e11d48"/><circle cx="16" cy="23.5" r="1.3" fill="#fb8500"/><circle cx="21" cy="23.5" r="1.3" fill="#e11d48"/></svg>`;
       }
-
       function makeHeartSvg(color) {
-        return `
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path fill="${color}" d="M12 21.2s-8.5-5.4-8.5-11.5C3.5 6.4 5.9 4 8.8 4c1.7 0 2.7.9 3.2 1.7.5-.8 1.5-1.7 3.2-1.7 2.9 0 5.3 2.4 5.3 5.7 0 6.1-8.5 11.5-8.5 11.5z"/>
-          </svg>`;
+        return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path fill="${color}" d="M12 21.2s-8.5-5.4-8.5-11.5C3.5 6.4 5.9 4 8.8 4c1.7 0 2.7.9 3.2 1.7.5-.8 1.5-1.7 3.2-1.7 2.9 0 5.3 2.4 5.3 5.7 0 6.1-8.5 11.5-8.5 11.5z"/></svg>`;
       }
-
       function spawnParticle(x, y, vx, vy, now, kind = "cake") {
-        const el = document.createElement("div");
-        el.className = "trail-particle";
+        const el = document.createElement("div"); el.className = "trail-particle";
         const variant = seq++;
-        el.innerHTML = kind === "cake"
-          ? makeCakeSvg(variant)
-          : makeHeartSvg(variant % 2 === 0 ? "#ff4d8d" : "#fb7185");
+        el.innerHTML = kind === "cake" ? makeCakeSvg(variant) : makeHeartSvg(variant % 2 === 0 ? "#ff4d8d" : "#fb7185");
         layer.appendChild(el);
-
-        pool.push({
-          el, x, y, vx, vy,
-          rot: (Math.random() - 0.5) * 28,
-          vRot: (Math.random() - 0.5) * 2.4,
-          born: now,
-          life: kind === "cake" ? 760 + Math.random() * 220 : 540 + Math.random() * 180,
-          scale: kind === "cake" ? 0.92 + Math.random() * 0.24 : 0.72 + Math.random() * 0.25
-        });
-
-        if (pool.length > MAX_PARTICLES) {
-          const oldest = pool.shift();
-          oldest.el.remove();
-        }
+        pool.push({ el, x, y, vx, vy, rot: (Math.random() - 0.5) * 28, vRot: (Math.random() - 0.5) * 2.4, born: now, life: kind === "cake" ? 760 + Math.random() * 220 : 540 + Math.random() * 180, scale: kind === "cake" ? 0.92 + Math.random() * 0.24 : 0.72 + Math.random() * 0.25 });
+        if (pool.length > MAX_PARTICLES) { const oldest = pool.shift(); oldest.el.remove(); }
       }
-
       window.addEventListener("pointermove", (e) => {
         const now = performance.now();
         if (lastX === null) { lastX = e.clientX; lastY = e.clientY; return; }
-        const dx = e.clientX - lastX;
-        const dy = e.clientY - lastY;
-        const dist = Math.hypot(dx, dy);
-
-        if (dist > 28 && now - lastSpawn > 45) {
-          spawnParticle(
-            e.clientX, e.clientY,
-            -dx * 0.14 + (Math.random() - 0.5) * 0.8,
-            -dy * 0.14 + 0.55 + Math.random() * 0.6,
-            now, "cake"
-          );
-          if (seq % 3 === 0) {
-            spawnParticle(
-              e.clientX + (Math.random() - 0.5) * 14,
-              e.clientY + (Math.random() - 0.5) * 14,
-              (Math.random() - 0.5) * 1.4,
-              -0.6 - Math.random() * 0.9,
-              now, "heart"
-            );
-          }
-          lastX = e.clientX;
-          lastY = e.clientY;
-          lastSpawn = now;
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        if (Math.hypot(dx, dy) > 28 && now - lastSpawn > 45) {
+          spawnParticle(e.clientX, e.clientY, -dx * 0.14 + (Math.random() - 0.5) * 0.8, -dy * 0.14 + 0.55 + Math.random() * 0.6, now, "cake");
+          if (seq % 3 === 0) spawnParticle(e.clientX + (Math.random() - 0.5) * 14, e.clientY + (Math.random() - 0.5) * 14, (Math.random() - 0.5) * 1.4, -0.6 - Math.random() * 0.9, now, "heart");
+          lastX = e.clientX; lastY = e.clientY; lastSpawn = now;
         }
       }, { passive: true });
-
       window.addEventListener("pointerdown", (e) => {
-        if (heartCursor) {
-          heartCursor.classList.add("grabbing");
-          moveHeartCursor(e.clientX, e.clientY);
-        }
+        if (heartCursor) { heartCursor.classList.add("grabbing"); moveHeartCursor(e.clientX, e.clientY); }
         const now = performance.now();
         for (let i = 0; i < 5; i++) {
           const angle = (Math.PI * 2 * i) / 5;
-          spawnParticle(
-            e.clientX, e.clientY,
-            Math.cos(angle) * 2.4,
-            Math.sin(angle) * 2.4 - 0.6,
-            now, i % 2 === 0 ? "cake" : "heart"
-          );
+          spawnParticle(e.clientX, e.clientY, Math.cos(angle) * 2.4, Math.sin(angle) * 2.4 - 0.6, now, i % 2 === 0 ? "cake" : "heart");
         }
       }, { passive: true });
-
       function tick(now) {
         for (let i = pool.length - 1; i >= 0; i--) {
-          const p = pool[i];
-          const t = (now - p.born) / p.life;
+          const p = pool[i], t = (now - p.born) / p.life;
           if (t >= 1) { p.el.remove(); pool.splice(i, 1); continue; }
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.035;
-          p.rot += p.vRot;
-          const easeOut = 1 - t;
-          const s = p.scale * (0.65 + 0.45 * easeOut);
+          p.x += p.vx; p.y += p.vy; p.vy += 0.035; p.rot += p.vRot;
+          const easeOut = 1 - t, s = p.scale * (0.65 + 0.45 * easeOut);
           p.el.style.opacity = (easeOut * easeOut).toFixed(3);
           p.el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) rotate(${p.rot.toFixed(1)}deg) scale(${s.toFixed(2)})`;
         }
@@ -1028,42 +658,29 @@
     function loop() {
       time += 0.012;
       const isZeroG = document.body.classList.contains("zg-active");
-
       if (!isZeroG) {
-        if (!isDraggingCyl) {
-          targetRotY += baseDrift + spinVelocity;
-          spinVelocity *= 0.935;
-          if (Math.abs(spinVelocity) < 0.01) spinVelocity = 0;
-        }
+        if (!isDraggingCyl) { targetRotY += baseDrift + spinVelocity; spinVelocity *= 0.935; if (Math.abs(spinVelocity) < 0.01) spinVelocity = 0; }
         const ease = scrollBoostTimer > 0 ? 0.12 : 0.04;
         if (scrollBoostTimer > 0) scrollBoostTimer--;
-        currentRotY += (targetRotY - currentRotY) * ease;
-        currentTiltX += (targetTiltX - currentTiltX) * 0.05;
-
-        const speed = Math.abs(spinVelocity);
-        const blurPx = Math.min(speed * 0.22, 4.5);
+        currentRotY += (targetRotY - currentRotY) * ease; currentTiltX += (targetTiltX - currentTiltX) * 0.05;
+        const blurPx = Math.min(Math.abs(spinVelocity) * 0.22, 4.5);
         cylinder.style.transform = `rotateX(${currentTiltX}deg) rotateY(${currentRotY}deg)`;
-
         cylCards.forEach((c) => {
           const floatY = c.baseY + Math.sin(time + c.phase) * 16;
           c.el.style.transform = `rotateY(${c.angle}deg) translateZ(${radius}px) translateY(${floatY}px)`;
           c.el.style.filter = blurPx > 0.2 ? `blur(${blurPx.toFixed(2)}px)` : "none";
         });
       } else {
-        const w = window.innerWidth;
-        const h = window.innerHeight;
+        const w = window.innerWidth, h = window.innerHeight;
         zgCards.forEach((c) => {
           if (!c.dragging) {
-            c.x += c.vx;
-            c.y += c.vy;
-            c.angle += c.va;
+            c.x += c.vx; c.y += c.vy; c.angle += c.va;
             if (c.x < 0 || c.x > w - 175) { c.vx *= -0.96; c.x = Math.max(0, Math.min(w - 175, c.x)); }
             if (c.y < 0 || c.y > h - 215) { c.vy *= -0.96; c.y = Math.max(0, Math.min(h - 215, c.y)); }
           }
           c.el.style.transform = `translate3d(${c.x}px, ${c.y}px, 0) rotate(${c.angle}deg)`;
         });
       }
-
       requestAnimationFrame(loop);
     }
     loop();
