@@ -24,6 +24,9 @@
       padding: 20px;
       gap: 14px;
     }
+    @media (pointer: fine) {
+      html, body, *, *::before, *::after { cursor: none !important; }
+    }
     .topbar, .chapters, .controls {
       width: min(1040px, 100%);
       display: flex;
@@ -33,6 +36,7 @@
       gap: 10px;
     }
     .topbar { justify-content: space-between; }
+    .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .topbar a, .topbar button {
       color: var(--paper);
       background: rgba(255,255,255,0.1);
@@ -42,9 +46,11 @@
       text-decoration: none;
       font-size: 12px;
       font-weight: 700;
-      cursor: pointer;
     }
-    .topbar a:hover, .topbar button:hover { background: var(--accent); border-color: var(--accent); }
+    .topbar a:hover, .topbar button:hover, .topbar button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
     .chapters button {
       background: rgba(255,250,246,0.08);
       color: var(--muted);
@@ -53,7 +59,6 @@
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
-      cursor: pointer;
     }
     .chapters button:hover { color: #fff; border-color: var(--accent); }
     .status { font-size: 12px; color: var(--muted); }
@@ -74,15 +79,44 @@
       padding: 10px 18px;
       border-radius: 999px;
       font-weight: 800;
-      cursor: pointer;
+    }
+    #nibCursor {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 34px;
+      height: 34px;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0;
+      transform: translate3d(-120px, -120px, 0) rotate(-28deg);
+      transition: opacity 140ms ease;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+    }
+    #nibCursor.visible { opacity: 1; }
+    #nibCursor.dip { transform: translate3d(var(--nx, -120px), var(--ny, -120px), 0) rotate(-42deg) scale(0.92); }
+    @media (pointer: coarse) {
+      #nibCursor { display: none !important; }
     }
   </style>
 </head>
 <body>
+  <div id="nibCursor" aria-hidden="true">
+    <svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M29.5 4.5L31.5 6.5L17.2 20.8L13.5 22.5L15.2 18.8L29.5 4.5Z" fill="#ffd166" stroke="#fffaf6" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M13.5 22.5L7.5 28.5L11.2 25.2L15.2 18.8" fill="#e11d48" stroke="#fffaf6" stroke-width="1.2" stroke-linejoin="round"/>
+      <circle cx="17.8" cy="18.2" r="1.4" fill="#23161c"/>
+    </svg>
+  </div>
+
   <div class="topbar">
     <a href="./index.html">← BACK TO ORBIT</a>
     <strong>PUCHKA MAGAZINE · DEC 2026</strong>
-    <button id="fullscreenBtn" type="button">FULLSCREEN</button>
+    <div class="topbar-actions">
+      <button id="sfxBtn" type="button" class="active">SFX: ON</button>
+      <button id="musicBtn" type="button">MUSIC: OFF</button>
+      <button id="fullscreenBtn" type="button">FULLSCREEN</button>
+    </div>
   </div>
 
   <div class="chapters" id="chapters"></div>
@@ -105,6 +139,159 @@
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
 
+    // Calligraphic nib cursor
+    const nib = document.getElementById("nibCursor");
+    let nx = -120, ny = -120, tx = -120, ty = -120, nibRaf = null;
+    const renderNib = () => {
+      nx += (tx - nx) * 0.28;
+      ny += (ty - ny) * 0.28;
+      nib.style.setProperty("--nx", `${nx}px`);
+      nib.style.setProperty("--ny", `${ny}px`);
+      if (!nib.classList.contains("dip")) {
+        nib.style.transform = `translate3d(${nx}px, ${ny}px, 0) rotate(-28deg)`;
+      }
+      nibRaf = requestAnimationFrame(renderNib);
+    };
+    window.addEventListener("pointermove", (e) => {
+      tx = e.clientX - 7;
+      ty = e.clientY - 28;
+      nib.classList.add("visible");
+      if (!nibRaf) nibRaf = requestAnimationFrame(renderNib);
+    }, { passive: true });
+    window.addEventListener("pointerdown", () => nib.classList.add("dip"), { passive: true });
+    window.addEventListener("pointerup", () => nib.classList.remove("dip"), { passive: true });
+    window.addEventListener("pointerleave", () => nib.classList.remove("visible", "dip"));
+
+    // Shared AudioContext for lullaby + paper slide SFX
+    let audioCtx = null, filterNode = null, masterGain = null, noiseBuffer = null;
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+        filterNode = audioCtx.createBiquadFilter();
+        filterNode.type = "lowpass";
+        filterNode.frequency.value = 1450;
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.12;
+        filterNode.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+
+        const len = Math.floor(audioCtx.sampleRate * 0.35);
+        noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.55));
+        }
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    // Paper slide / rustle sound effect
+    const sfxBtn = document.getElementById("sfxBtn");
+    let sfxOn = true, lastSfxAt = 0;
+    sfxBtn.addEventListener("click", () => {
+      sfxOn = !sfxOn;
+      sfxBtn.textContent = sfxOn ? "SFX: ON" : "SFX: OFF";
+      sfxBtn.classList.toggle("active", sfxOn);
+      if (sfxOn) { ensureAudio(); playPageSlideSound(); }
+    });
+
+    function playPageSlideSound() {
+      if (!sfxOn) return;
+      const nowMs = performance.now();
+      if (nowMs - lastSfxAt < 140) return;
+      lastSfxAt = nowMs;
+
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuffer;
+
+      const bandpass = audioCtx.createBiquadFilter();
+      bandpass.type = "bandpass";
+      bandpass.Q.value = 1.1;
+      bandpass.frequency.setValueAtTime(950, now);
+      bandpass.frequency.exponentialRampToValueAtTime(2400, now + 0.09);
+      bandpass.frequency.exponentialRampToValueAtTime(700, now + 0.24);
+
+      const env = audioCtx.createGain();
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.linearRampToValueAtTime(0.24, now + 0.045);
+      env.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+
+      src.connect(bandpass);
+      bandpass.connect(env);
+      env.connect(audioCtx.destination);
+      src.start(now);
+      src.stop(now + 0.28);
+    }
+
+    // Peaceful music-box melody
+    const musicBtn = document.getElementById("musicBtn");
+    const melody = [
+      [349.23, 0.9], [440.00, 0.9], [523.25, 0.9], [659.25, 1.35],
+      [587.33, 0.9], [523.25, 0.9], [440.00, 1.35],
+      [392.00, 0.9], [493.88, 0.9], [587.33, 0.9], [698.46, 1.35],
+      [659.25, 0.9], [523.25, 0.9], [440.00, 1.35],
+      [349.23, 0.9], [523.25, 0.9], [659.25, 0.9], [783.99, 1.5]
+    ];
+    let musicOn = false, stepIdx = 0, noteTimer = null;
+
+    function playLullabyNote(freq, beats) {
+      if (!musicOn || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const dur = beats * 0.62;
+      const osc = audioCtx.createOscillator();
+      const pad = audioCtx.createOscillator();
+      const env = audioCtx.createGain();
+      const padGain = audioCtx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      pad.type = "triangle";
+      pad.frequency.setValueAtTime(freq * 0.5, now);
+      padGain.gain.value = 0.14;
+
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.exponentialRampToValueAtTime(0.28, now + 0.08);
+      env.gain.exponentialRampToValueAtTime(0.0005, now + Math.max(0.45, dur * 1.35));
+
+      pad.connect(padGain);
+      padGain.connect(env);
+      osc.connect(env);
+      env.connect(filterNode);
+
+      osc.start(now);
+      pad.start(now);
+      osc.stop(now + dur * 1.4);
+      pad.stop(now + dur * 1.4);
+    }
+
+    function startMusic() {
+      ensureAudio();
+      musicOn = true;
+      musicBtn.textContent = "MUSIC: ON";
+      musicBtn.classList.add("active");
+      const tick = () => {
+        if (!musicOn) return;
+        const [freq, beats] = melody[stepIdx % melody.length];
+        playLullabyNote(freq, beats);
+        stepIdx++;
+        noteTimer = setTimeout(tick, beats * 620);
+      };
+      tick();
+    }
+
+    function stopMusic() {
+      musicOn = false;
+      clearTimeout(noteTimer);
+      musicBtn.textContent = "MUSIC: OFF";
+      musicBtn.classList.remove("active");
+    }
+
+    musicBtn.addEventListener("click", () => (musicOn ? stopMusic() : startMusic()));
+
+    // Flip book PDF renderer
     const PDF_URL = "./Puchka-Magazine-corrected%20(1).pdf";
     const LABELS = {
       1: "Cover", 3: "Contents", 4: "Masthead", 5: "Editor's Letter",
@@ -156,21 +343,33 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.textContent = `${n}. ${title}`;
-      btn.addEventListener("click", () => pageFlip.flip(n - 1));
+      btn.addEventListener("click", () => {
+        playPageSlideSound();
+        pageFlip.flip(n - 1);
+      });
       chaptersEl.appendChild(btn);
     });
 
     const sync = () => {
       indicator.textContent = `Page ${pageFlip.getCurrentPageIndex() + 1} / ${total}`;
     };
-    pageFlip.on("flip", sync);
+    pageFlip.on("flip", () => {
+      sync();
+      playPageSlideSound();
+    });
     sync();
 
-    document.getElementById("prevPage").addEventListener("click", () => pageFlip.flipPrev());
-    document.getElementById("nextPage").addEventListener("click", () => pageFlip.flipNext());
+    document.getElementById("prevPage").addEventListener("click", () => {
+      playPageSlideSound();
+      pageFlip.flipPrev();
+    });
+    document.getElementById("nextPage").addEventListener("click", () => {
+      playPageSlideSound();
+      pageFlip.flipNext();
+    });
     window.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft") pageFlip.flipPrev();
-      if (e.key === "ArrowRight") pageFlip.flipNext();
+      if (e.key === "ArrowLeft") { playPageSlideSound(); pageFlip.flipPrev(); }
+      if (e.key === "ArrowRight") { playPageSlideSound(); pageFlip.flipNext(); }
     });
     document.getElementById("fullscreenBtn").addEventListener("click", () => {
       if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
