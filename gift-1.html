@@ -23,6 +23,7 @@
       align-items: center;
       padding: 20px;
       gap: 14px;
+      overflow-x: hidden;
     }
     @media (pointer: fine) {
       html, body, *, *::before, *::after { cursor: none !important; }
@@ -34,6 +35,8 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
+      position: relative;
+      z-index: 20;
     }
     .topbar { justify-content: space-between; }
     .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -61,13 +64,15 @@
       font-weight: 700;
     }
     .chapters button:hover { color: #fff; border-color: var(--accent); }
-    .status { font-size: 12px; color: var(--muted); }
+    .status { font-size: 12px; color: var(--muted); position: relative; z-index: 20; }
     .stage {
       width: min(980px, 100%);
       min-height: 68vh;
       display: flex;
       justify-content: center;
       align-items: center;
+      position: relative;
+      z-index: 15;
     }
     #flipbook { box-shadow: 0 30px 90px rgba(0,0,0,0.55); border-radius: 8px; overflow: hidden; }
     .page { background: var(--paper); overflow: hidden; }
@@ -80,32 +85,58 @@
       border-radius: 999px;
       font-weight: 800;
     }
-    #nibCursor {
+    #trailLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9997;
+      overflow: hidden;
+    }
+    .feather-mote {
       position: fixed;
       left: 0;
       top: 0;
-      width: 34px;
-      height: 34px;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      pointer-events: none;
+      will-change: transform, opacity;
+      box-shadow: 0 0 12px currentColor;
+    }
+    #featherCursor {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 44px;
+      height: 44px;
       pointer-events: none;
       z-index: 9999;
       opacity: 0;
-      transform: translate3d(-120px, -120px, 0) rotate(-28deg);
+      transform: translate3d(-120px, -120px, 0) rotate(-32deg);
       transition: opacity 140ms ease;
-      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
     }
-    #nibCursor.visible { opacity: 1; }
-    #nibCursor.dip { transform: translate3d(var(--nx, -120px), var(--ny, -120px), 0) rotate(-42deg) scale(0.92); }
+    #featherCursor.visible { opacity: 1; }
     @media (pointer: coarse) {
-      #nibCursor { display: none !important; }
+      #featherCursor, #trailLayer { display: none !important; }
     }
   </style>
 </head>
 <body>
-  <div id="nibCursor" aria-hidden="true">
-    <svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M29.5 4.5L31.5 6.5L17.2 20.8L13.5 22.5L15.2 18.8L29.5 4.5Z" fill="#ffd166" stroke="#fffaf6" stroke-width="1.3" stroke-linejoin="round"/>
-      <path d="M13.5 22.5L7.5 28.5L11.2 25.2L15.2 18.8" fill="#e11d48" stroke="#fffaf6" stroke-width="1.2" stroke-linejoin="round"/>
-      <circle cx="17.8" cy="18.2" r="1.4" fill="#23161c"/>
+  <div id="trailLayer" aria-hidden="true"></div>
+
+  <div id="featherCursor" aria-hidden="true">
+    <svg viewBox="0 0 48 48" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M39 7C31 8 22 14 16 24C13 29 12 33 11 37L15 36C20 34 26 30 32 24C38 18 40 12 39 7Z" fill="url(#featherGrad)" stroke="#fffaf6" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M10 38L27 20" stroke="#fffaf6" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M24 17L28 19M29 13L32 16M20 23L24 26" stroke="#ffe5ec" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+      <defs>
+        <linearGradient id="featherGrad" x1="12" y1="36" x2="39" y2="7" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#fb7185"/>
+          <stop offset="48%" stop-color="#f472b6"/>
+          <stop offset="100%" stop-color="#fde047"/>
+        </linearGradient>
+      </defs>
     </svg>
   </div>
 
@@ -113,7 +144,7 @@
     <a href="./index.html">← BACK TO ORBIT</a>
     <strong>PUCHKA MAGAZINE · DEC 2026</strong>
     <div class="topbar-actions">
-      <button id="sfxBtn" type="button" class="active">CHIME: ON</button>
+      <button id="sfxBtn" type="button" class="active">TONE: ON</button>
       <button id="musicBtn" type="button">MUSIC: OFF</button>
       <button id="fullscreenBtn" type="button">FULLSCREEN</button>
     </div>
@@ -139,30 +170,73 @@
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
 
-    // Calligraphic nib cursor
-    const nib = document.getElementById("nibCursor");
-    let nx = -120, ny = -120, tx = -120, ty = -120, nibRaf = null;
-    const renderNib = () => {
-      nx += (tx - nx) * 0.28;
-      ny += (ty - ny) * 0.28;
-      nib.style.setProperty("--nx", `${nx}px`);
-      nib.style.setProperty("--ny", `${ny}px`);
-      if (!nib.classList.contains("dip")) {
-        nib.style.transform = `translate3d(${nx}px, ${ny}px, 0) rotate(-28deg)`;
-      }
-      nibRaf = requestAnimationFrame(renderNib);
-    };
-    window.addEventListener("pointermove", (e) => {
-      tx = e.clientX - 7;
-      ty = e.clientY - 28;
-      nib.classList.add("visible");
-      if (!nibRaf) nibRaf = requestAnimationFrame(renderNib);
-    }, { passive: true });
-    window.addEventListener("pointerdown", () => nib.classList.add("dip"), { passive: true });
-    window.addEventListener("pointerup", () => nib.classList.remove("dip"), { passive: true });
-    window.addEventListener("pointerleave", () => nib.classList.remove("visible", "dip"));
+    // Feather cursor + colorful trail
+    const feather = document.getElementById("featherCursor");
+    const trailLayer = document.getElementById("trailLayer");
+    const trailPalette = ["#fb7185", "#f472b6", "#c084fc", "#60a5fa", "#34d399", "#fde047", "#fb923c"];
+    let nx = -120, ny = -120, tx = -120, ty = -120, prevX = -120, prevY = -120;
+    let isDipping = false, lastSpawn = 0, colorIdx = 0;
+    const motes = [];
 
-    // Shared AudioContext with soft low-pass mastering
+    function spawnMote(x, y, burst = false) {
+      if (motes.length > 55) {
+        const oldest = motes.shift();
+        oldest.el.remove();
+      }
+      const el = document.createElement("div");
+      el.className = "feather-mote";
+      const color = trailPalette[colorIdx++ % trailPalette.length];
+      el.style.background = color;
+      el.style.color = color;
+      const size = burst ? 9 + Math.random() * 6 : 6 + Math.random() * 6;
+      el.style.width = `${size}px`;
+      el.style.height = `${size}px`;
+      trailLayer.appendChild(el);
+
+      const angle = Math.random() * Math.PI * 2;
+      const speed = burst ? 1.4 + Math.random() * 2.4 : 0.35 + Math.random() * 0.9;
+      motes.push({
+        el, x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 0.5,
+        born: performance.now(),
+        life: burst ? 680 + Math.random() * 220 : 520 + Math.random() * 220
+      });
+    }
+
+    const renderFeather = (now) => {
+      prevX = nx; prevY = ny;
+      nx += (tx - nx) * 0.24; ny += (ty - ny) * 0.24;
+      const tilt = Math.max(-18, Math.min(18, (nx - prevX) * 1.4));
+      const rot = (isDipping ? -46 : -30) + tilt;
+      feather.style.transform = `translate3d(${nx}px, ${ny}px, 0) rotate(${rot}deg) scale(${isDipping ? 0.92 : 1})`;
+
+      for (let i = motes.length - 1; i >= 0; i--) {
+        const m = motes[i];
+        const t = (now - m.born) / m.life;
+        if (t >= 1) { m.el.remove(); motes.splice(i, 1); continue; }
+        m.x += m.vx; m.y += m.vy; m.vy += 0.02;
+        m.el.style.opacity = ((1 - t) * (1 - t)).toFixed(3);
+        m.el.style.transform = `translate3d(${m.x}px, ${m.y}px, 0) scale(${(1 - t * 0.65).toFixed(2)})`;
+      }
+      requestAnimationFrame(renderFeather);
+    };
+    requestAnimationFrame(renderFeather);
+
+    window.addEventListener("pointermove", (e) => {
+      tx = e.clientX - 10; ty = e.clientY - 36;
+      feather.classList.add("visible");
+      const now = performance.now();
+      if (now - lastSpawn > 26) { spawnMote(e.clientX, e.clientY, false); lastSpawn = now; }
+    }, { passive: true });
+    window.addEventListener("pointerdown", (e) => {
+      isDipping = true;
+      for (let i = 0; i < 8; i++) spawnMote(e.clientX, e.clientY, true);
+    }, { passive: true });
+    window.addEventListener("pointerup", () => { isDipping = false; }, { passive: true });
+    window.addEventListener("pointerleave", () => { isDipping = false; feather.classList.remove("visible"); });
+
+    // Warm, low-pass-filtered Web Audio engine
     let audioCtx = null, masterFilter = null, masterGain = null;
     function ensureAudio() {
       if (!audioCtx) {
@@ -170,11 +244,11 @@
         audioCtx = new Ctx();
         masterFilter = audioCtx.createBiquadFilter();
         masterFilter.type = "lowpass";
-        masterFilter.frequency.value = 1280;
-        masterFilter.Q.value = 0.7;
+        masterFilter.frequency.value = 680;
+        masterFilter.Q.value = 0.6;
 
         masterGain = audioCtx.createGain();
-        masterGain.gain.value = 0.14;
+        masterGain.gain.value = 0.16;
 
         masterFilter.connect(masterGain);
         masterGain.connect(audioCtx.destination);
@@ -182,99 +256,89 @@
       if (audioCtx.state === "suspended") audioCtx.resume();
     }
 
-    // Pure, tuned kalimba/harp glissando on page flip (no noise)
+    // Single warm, low-register bell tone on page turn
     const sfxBtn = document.getElementById("sfxBtn");
-    let sfxOn = true, lastChimeAt = 0;
-    const forwardChords = [
-      [523.25, 659.25, 783.99], // C5, E5, G5
-      [587.33, 783.99, 987.77], // D5, G5, B5
-      [659.25, 783.99, 1046.5]  // E5, G5, C6
-    ];
-    const backwardChords = [
-      [783.99, 659.25, 523.25],
-      [698.46, 587.33, 440.00],
-      [659.25, 523.25, 392.00]
-    ];
-    let chordIdx = 0;
+    let sfxOn = true, lastToneAt = 0, toneStep = 0;
+    const warmScale = [261.63, 293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66];
 
     sfxBtn.addEventListener("click", () => {
       sfxOn = !sfxOn;
-      sfxBtn.textContent = sfxOn ? "CHIME: ON" : "CHIME: OFF";
+      sfxBtn.textContent = sfxOn ? "TONE: ON" : "TONE: OFF";
       sfxBtn.classList.toggle("active", sfxOn);
-      if (sfxOn) playFlipMelody(1);
+      if (sfxOn) playFlipTone(1);
     });
 
-    function playFlipMelody(direction = 1) {
+    function playFlipTone(direction = 1) {
       if (!sfxOn) return;
       const nowMs = performance.now();
-      if (nowMs - lastChimeAt < 180) return;
-      lastChimeAt = nowMs;
+      if (nowMs - lastToneAt < 200) return;
+      lastToneAt = nowMs;
 
       ensureAudio();
-      const set = direction >= 0 ? forwardChords : backwardChords;
-      const notes = set[chordIdx % set.length];
-      chordIdx++;
+      toneStep = (toneStep + (direction >= 0 ? 1 : -1) + warmScale.length) % warmScale.length;
+      const freq = warmScale[toneStep];
+      const now = audioCtx.currentTime;
 
-      const baseTime = audioCtx.currentTime;
-      notes.forEach((freq, i) => {
-        const start = baseTime + i * 0.055;
+      const osc = audioCtx.createOscillator();
+      const env = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.exponentialRampToValueAtTime(0.26, now + 0.04);
+      env.gain.exponentialRampToValueAtTime(0.0004, now + 0.95);
+
+      osc.connect(env);
+      env.connect(masterFilter);
+      osc.start(now);
+      osc.stop(now + 1.0);
+    }
+
+    // Calm, grounding lullaby (warm low chords + slow melody, no high octave)
+    const musicBtn = document.getElementById("musicBtn");
+    const phrases = [
+      { pad: [174.61, 220.00, 261.63], notes: [[349.23, 1.4], [329.63, 1.4], [261.63, 1.8]] },
+      { pad: [146.83, 220.00, 261.63], notes: [[293.66, 1.4], [261.63, 1.4], [220.00, 1.8]] },
+      { pad: [130.81, 196.00, 261.63], notes: [[261.63, 1.4], [293.66, 1.4], [329.63, 1.8]] },
+      { pad: [174.61, 220.00, 261.63], notes: [[392.00, 1.4], [349.23, 1.4], [261.63, 2.0]] }
+    ];
+    let musicOn = false, phraseIdx = 0, noteIdx = 0, noteTimer = null;
+
+    function playSoftPad(freqs, durationSec) {
+      const now = audioCtx.currentTime;
+      freqs.forEach((f) => {
         const osc = audioCtx.createOscillator();
         const env = audioCtx.createGain();
-
         osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, start);
+        osc.frequency.setValueAtTime(f, now);
 
-        env.gain.setValueAtTime(0.0001, start);
-        env.gain.exponentialRampToValueAtTime(0.24, start + 0.025);
-        env.gain.exponentialRampToValueAtTime(0.0004, start + 0.85);
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(0.11, now + 0.75);
+        env.gain.setValueAtTime(0.11, now + Math.max(0.8, durationSec - 0.8));
+        env.gain.exponentialRampToValueAtTime(0.0004, now + durationSec);
 
         osc.connect(env);
         env.connect(masterFilter);
-        osc.start(start);
-        osc.stop(start + 0.9);
+        osc.start(now);
+        osc.stop(now + durationSec + 0.05);
       });
     }
 
-    // Peaceful lullaby melody (F major / C major consonant intervals)
-    const musicBtn = document.getElementById("musicBtn");
-    const melody = [
-      [261.63, 1.0], [329.63, 1.0], [392.00, 1.0], [523.25, 1.5],
-      [493.88, 1.0], [392.00, 1.0], [329.63, 1.5],
-      [293.66, 1.0], [349.23, 1.0], [440.00, 1.0], [587.33, 1.5],
-      [523.25, 1.0], [440.00, 1.0], [392.00, 1.5],
-      [261.63, 1.0], [392.00, 1.0], [523.25, 1.0], [659.25, 1.8]
-    ];
-    let musicOn = false, stepIdx = 0, noteTimer = null;
-
-    function playLullabyNote(freq, beats) {
-      if (!musicOn || !audioCtx) return;
+    function playSoftLead(freq, durationSec) {
       const now = audioCtx.currentTime;
-      const dur = beats * 0.68;
-
       const osc = audioCtx.createOscillator();
-      const octave = audioCtx.createOscillator();
-      const octGain = audioCtx.createGain();
       const env = audioCtx.createGain();
-
       osc.type = "sine";
       osc.frequency.setValueAtTime(freq, now);
-      octave.type = "sine";
-      octave.frequency.setValueAtTime(freq * 2, now);
-      octGain.gain.value = 0.16;
 
       env.gain.setValueAtTime(0.0001, now);
-      env.gain.exponentialRampToValueAtTime(0.25, now + 0.14);
-      env.gain.exponentialRampToValueAtTime(0.0004, now + Math.max(0.6, dur * 1.45));
+      env.gain.linearRampToValueAtTime(0.22, now + 0.22);
+      env.gain.exponentialRampToValueAtTime(0.0005, now + durationSec);
 
-      octave.connect(octGain);
-      octGain.connect(env);
       osc.connect(env);
       env.connect(masterFilter);
-
       osc.start(now);
-      octave.start(now);
-      osc.stop(now + dur * 1.5);
-      octave.stop(now + dur * 1.5);
+      osc.stop(now + durationSec + 0.05);
     }
 
     function startMusic() {
@@ -282,14 +346,26 @@
       musicOn = true;
       musicBtn.textContent = "MUSIC: ON";
       musicBtn.classList.add("active");
-      const tick = () => {
+
+      const step = () => {
         if (!musicOn) return;
-        const [freq, beats] = melody[stepIdx % melody.length];
-        playLullabyNote(freq, beats);
-        stepIdx++;
-        noteTimer = setTimeout(tick, beats * 680);
+        const p = phrases[phraseIdx % phrases.length];
+        if (noteIdx === 0) {
+          const totalBeats = p.notes.reduce((acc, [, b]) => acc + b, 0);
+          playSoftPad(p.pad, totalBeats * 0.82);
+        }
+        const [freq, beats] = p.notes[noteIdx];
+        const ms = beats * 820;
+        playSoftLead(freq, ms / 1000 * 1.15);
+
+        noteIdx++;
+        if (noteIdx >= p.notes.length) {
+          noteIdx = 0;
+          phraseIdx++;
+        }
+        noteTimer = setTimeout(step, ms);
       };
-      tick();
+      step();
     }
 
     function stopMusic() {
@@ -355,8 +431,7 @@
       btn.textContent = `${n}. ${title}`;
       btn.addEventListener("click", () => {
         const targetIdx = n - 1;
-        const dir = targetIdx >= pageFlip.getCurrentPageIndex() ? 1 : -1;
-        playFlipMelody(dir);
+        playFlipTone(targetIdx >= pageFlip.getCurrentPageIndex() ? 1 : -1);
         pageFlip.flip(targetIdx);
       });
       chaptersEl.appendChild(btn);
@@ -367,24 +442,18 @@
       const cur = pageFlip.getCurrentPageIndex();
       indicator.textContent = `Page ${cur + 1} / ${total}`;
       if (cur !== lastPageIdx) {
-        playFlipMelody(cur > lastPageIdx ? 1 : -1);
+        playFlipTone(cur > lastPageIdx ? 1 : -1);
         lastPageIdx = cur;
       }
     };
     pageFlip.on("flip", sync);
     sync();
 
-    document.getElementById("prevPage").addEventListener("click", () => {
-      playFlipMelody(-1);
-      pageFlip.flipPrev();
-    });
-    document.getElementById("nextPage").addEventListener("click", () => {
-      playFlipMelody(1);
-      pageFlip.flipNext();
-    });
+    document.getElementById("prevPage").addEventListener("click", () => { playFlipTone(-1); pageFlip.flipPrev(); });
+    document.getElementById("nextPage").addEventListener("click", () => { playFlipTone(1); pageFlip.flipNext(); });
     window.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft") { playFlipMelody(-1); pageFlip.flipPrev(); }
-      if (e.key === "ArrowRight") { playFlipMelody(1); pageFlip.flipNext(); }
+      if (e.key === "ArrowLeft") { playFlipTone(-1); pageFlip.flipPrev(); }
+      if (e.key === "ArrowRight") { playFlipTone(1); pageFlip.flipNext(); }
     });
     document.getElementById("fullscreenBtn").addEventListener("click", () => {
       if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
