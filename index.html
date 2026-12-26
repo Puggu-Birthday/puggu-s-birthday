@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>6G Studio Clone — 3D Cylindrical Slow-Mo & Zero-Gravity</title>
+  <title>6G Studio Clone — 3D Cylinder + Static Center 3D Model</title>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   <style>
     :root {
       --bg: #ffffff;
@@ -25,7 +26,7 @@
       user-select: none;
     }
 
-    /* Subtle curved grid backdrop */
+    /* Curved grid backdrop */
     .grid-bg {
       position: fixed;
       inset: -12%;
@@ -38,7 +39,7 @@
       z-index: 0;
     }
 
-    /* Edge radial blur vignettes to mimic top/bottom melt */
+    /* Top/bottom edge blur vignettes */
     .edge-blur-top, .edge-blur-bottom {
       position: fixed;
       left: 0; right: 0;
@@ -131,7 +132,7 @@
       background: var(--ink);
     }
 
-    /* Center Hero Cutout Placeholder */
+    /* Frameless, static, large center 3D model / cutout */
     .hero-center {
       position: fixed;
       inset: 0;
@@ -139,26 +140,25 @@
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      z-index: 20;
-      transition: opacity 0.25s ease;
+      z-index: 22;
     }
-    .hero-center.hidden { opacity: 0; }
-    .hero-cutout {
-      width: 250px;
-      height: 350px;
-      border-radius: 26px;
-      background: linear-gradient(160deg, #121212 0%, #262626 62%, var(--accent) 145%);
-      color: #fff;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 30px 70px rgba(0,0,0,0.22);
+    .hero-girl-3d {
+      width: min(64vw, 600px);
+      height: min(82vh, 760px);
+      --poster-color: transparent;
+      background: transparent;
+      filter: drop-shadow(0 28px 55px rgba(0, 0, 0, 0.22));
     }
-    .hero-cutout small { font-size: 10px; letter-spacing: 0.1em; opacity: 0.75; }
-    .hero-cutout h1 { font-size: 30px; line-height: 0.96; letter-spacing: -0.04em; }
+    .hero-girl-img {
+      max-width: min(64vw, 600px);
+      max-height: min(82vh, 760px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 28px 55px rgba(0, 0, 0, 0.22));
+    }
 
-    /* Left Clients Strip */
+    /* Left clients */
     .clients {
       position: fixed;
       left: 34px;
@@ -181,7 +181,7 @@
       letter-spacing: -0.03em;
     }
 
-    /* Right Filter Sidebar */
+    /* Right filters */
     .filters {
       position: fixed;
       right: 34px;
@@ -220,7 +220,6 @@
       cursor: grab;
     }
     .scene:active { cursor: grabbing; }
-    .scene.zero-g { perspective: none; cursor: default; }
 
     .cylinder {
       position: relative;
@@ -250,7 +249,7 @@
     .card small { font-size: 10px; letter-spacing: 0.09em; opacity: 0.85; text-transform: uppercase; }
     .card h3 { font-size: 17px; line-height: 1.05; letter-spacing: -0.02em; margin-top: 3px; }
 
-    /* Zero-G Floating Layer */
+    /* Zero-G Floating Cards */
     .zg-card {
       position: fixed;
       width: 175px;
@@ -367,7 +366,7 @@
     @media (max-width: 780px) {
       .clocks, .clients { display: none; }
       .filters { right: 14px; }
-      .hero-cutout { width: 190px; height: 270px; }
+      .hero-girl-3d, .hero-girl-img { width: min(82vw, 380px); height: min(58vh, 460px); }
     }
   </style>
 </head>
@@ -385,20 +384,29 @@
       </div>
     </div>
     <nav>
-      <a href="#works" id="navWorks">WORKS</a>
-      <a href="#about" id="navAbout">ABOUT</a>
-      <a href="#clients" id="navClients">CLIENTS</a>
-      <a href="#contact" id="navContact">CONTACT</a>
+      <a href="#works">WORKS</a>
+      <a href="#about">ABOUT</a>
+      <a href="#clients">CLIENTS</a>
+      <a href="#contact">CONTACT</a>
     </nav>
     <button class="sound-btn" id="soundBtn">SOUND OFF</button>
   </header>
 
+  <!-- Frameless, static, large center 3D girl illustration -->
   <div class="hero-center" id="hero">
-    <div class="hero-cutout">
-      <small>BRANDING & SOCIAL</small>
-      <h1>REPLACE WITH<br>YOUR CUTOUT<br>PHOTO</h1>
-      <small>SCROLL TO ACCELERATE</small>
-    </div>
+    <model-viewer
+      class="hero-girl-3d"
+      src="./assets/girl-illustration.glb"
+      alt="Floating 3D girl illustration"
+      camera-orbit="0deg 78deg 105%"
+      field-of-view="32deg"
+      disable-zoom
+      interaction-prompt="none"
+      shadow-intensity="0.4"
+    ></model-viewer>
+    <!-- Fallback transparent cutout if no .glb is present yet:
+    <img class="hero-girl-img" src="./assets/girl-cutout.webp" alt="Floating girl illustration" />
+    -->
   </div>
 
   <aside class="clients">
@@ -464,7 +472,6 @@
     const scene = document.getElementById("scene");
     const zgToggle = document.getElementById("zgToggle");
     const soundBtn = document.getElementById("soundBtn");
-    const hero = document.getElementById("hero");
 
     const radius = Math.min(window.innerWidth * 0.38, 520);
     const step = 360 / projects.length;
@@ -474,7 +481,6 @@
     let activeCategory = "ALL";
     let activeIndex = 0;
 
-    // Web Audio synth blip
     function beep(freq = 480, dur = 0.035) {
       if (!soundOn) return;
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -496,7 +502,6 @@
       if (soundOn) beep(640, 0.07);
     });
 
-    // Dual clocks
     function updateClocks() {
       const now = new Date();
       const fmt = (tz) => now.toLocaleTimeString("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" });
@@ -506,7 +511,6 @@
     updateClocks();
     setInterval(updateClocks, 15000);
 
-    // Build 3D Cylinder Cards + Zero-G Cards
     const cylCards = projects.map((p, i) => {
       const el = document.createElement("div");
       el.className = "card";
@@ -559,7 +563,6 @@
       return state;
     });
 
-    // Cylinder Motion State (slow-mo inertia + scroll-down acceleration)
     let targetRotY = 0;
     let currentRotY = 0;
     let spinVelocity = 0;
@@ -575,7 +578,7 @@
 
     window.addEventListener("wheel", (e) => {
       if (document.body.classList.contains("zg-active")) return;
-      const dir = e.deltaY >= 0 ? -1 : 1; // scrolling down spins faster
+      const dir = e.deltaY >= 0 ? -1 : 1;
       const mag = Math.min(Math.abs(e.deltaY), 260);
       const impulse = dir * (0.45 + Math.pow(mag / 55, 1.38) * 2.8);
 
@@ -592,10 +595,8 @@
     });
 
     window.addEventListener("pointermove", (e) => {
-      const ny = (e.clientY / window.innerHeight - 0.5);
-      const nx = (e.clientX / window.innerWidth - 0.5);
+      const ny = e.clientY / window.innerHeight - 0.5;
       targetTiltX = ny * -14;
-      hero.style.transform = `translate3d(${nx * -18}px, ${ny * -14}px, 0)`;
 
       if (isDraggingCyl) {
         const dx = e.clientX - lastX;
@@ -607,7 +608,6 @@
 
     window.addEventListener("pointerup", () => { isDraggingCyl = false; });
 
-    // Category filters
     document.querySelectorAll(".filter-item").forEach((item) => {
       item.addEventListener("click", () => {
         document.querySelectorAll(".filter-item").forEach((f) => f.classList.remove("active"));
@@ -620,7 +620,6 @@
       });
     });
 
-    // Zero Gravity toggle
     zgToggle.addEventListener("click", () => {
       const active = document.body.classList.toggle("zg-active");
       beep(active ? 760 : 320, 0.08);
@@ -633,7 +632,6 @@
       }
     });
 
-    // Reset button
     document.getElementById("resetBtn").addEventListener("click", () => {
       document.body.classList.remove("zg-active");
       spinVelocity = 0;
@@ -641,7 +639,6 @@
       beep(440, 0.06);
     });
 
-    // Modal controls
     const modal = document.getElementById("modal");
     const modalBox = document.getElementById("modalBox");
     const modalCat = document.getElementById("modalCat");
@@ -660,7 +657,6 @@
     document.getElementById("prevBtn").onclick = () => openModal(activeIndex - 1);
     document.getElementById("nextBtn").onclick = () => openModal(activeIndex + 1);
 
-    // Main loop
     function loop() {
       time += 0.012;
       const isZeroG = document.body.classList.contains("zg-active");
