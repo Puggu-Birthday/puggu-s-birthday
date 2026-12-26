@@ -170,7 +170,6 @@
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
 
-    // Feather cursor + colorful trail
     const feather = document.getElementById("featherCursor");
     const trailLayer = document.getElementById("trailLayer");
     const trailPalette = ["#fb7185", "#f472b6", "#c084fc", "#60a5fa", "#34d399", "#fde047", "#fb923c"];
@@ -236,7 +235,6 @@
     window.addEventListener("pointerup", () => { isDipping = false; }, { passive: true });
     window.addEventListener("pointerleave", () => { isDipping = false; feather.classList.remove("visible"); });
 
-    // Warm, low-pass-filtered Web Audio engine
     let audioCtx = null, masterFilter = null, masterGain = null;
     function ensureAudio() {
       if (!audioCtx) {
@@ -256,7 +254,6 @@
       if (audioCtx.state === "suspended") audioCtx.resume();
     }
 
-    // Single warm, low-register bell tone on page turn
     const sfxBtn = document.getElementById("sfxBtn");
     let sfxOn = true, lastToneAt = 0, toneStep = 0;
     const warmScale = [261.63, 293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66];
@@ -294,7 +291,6 @@
       osc.stop(now + 1.0);
     }
 
-    // Calm, grounding lullaby (warm low chords + slow melody, no high octave)
     const musicBtn = document.getElementById("musicBtn");
     const phrases = [
       { pad: [174.61, 220.00, 261.63], notes: [[349.23, 1.4], [329.63, 1.4], [261.63, 1.8]] },
@@ -377,8 +373,7 @@
 
     musicBtn.addEventListener("click", () => (musicOn ? stopMusic() : startMusic()));
 
-    // Flip book PDF renderer
-    const PDF_URL = "./Puchka-Magazine-corrected%20(1).pdf";
+    const PDF_URL = "./Puchka-Magazine-corrected%20(2).pdf";
     const LABELS = {
       1: "Cover", 3: "Contents", 4: "Masthead", 5: "Editor's Letter",
       6: "Dear Puchka", 15: "Test Kitchen", 16: "Adrak Chai",
