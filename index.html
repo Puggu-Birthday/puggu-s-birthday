@@ -85,11 +85,6 @@
     nav a:hover { color: var(--accent); }
     nav a.locked { opacity: 0.65; border: 1px dashed rgba(225, 29, 72, 0.45); }
     .gift-timer { font-variant-numeric: tabular-nums; color: var(--accent); }
-    .temp-unlock-btn {
-      border: 1px solid var(--accent); background: rgba(225, 29, 72, 0.1); color: var(--accent);
-      font: inherit; font-weight: 800; padding: 3px 8px; border-radius: 999px;
-    }
-    .temp-unlock-btn.active { background: var(--accent); color: #fff; }
 
     .sound-btn {
       background: rgba(255,255,255,0.88); border: none; font: inherit; font-weight: 800;
@@ -368,7 +363,6 @@
       <a class="gift-link" data-gift="1" data-hour="6" href="./gift-1.html">GIFT 1 . 6AM <span class="gift-timer" data-timer="1">--:--:--</span></a>
       <a class="gift-link" data-gift="2" data-hour="12" href="./gift-2.html">GIFT 2 . 12PM <span class="gift-timer" data-timer="2">--:--:--</span></a>
       <a class="gift-link" data-gift="3" data-hour="18" href="./gift-3.html">GIFT 3 . 6PM <span class="gift-timer" data-timer="3">--:--:--</span></a>
-      <button type="button" class="temp-unlock-btn" id="tempUnlockBtn" title="Temporarily unlock all gifts for preview">TEMP UNLOCK</button>
     </nav>
     <button class="sound-btn" id="soundBtn">TUNE OFF</button>
   </header>
@@ -487,21 +481,9 @@
     const TOGETHER_SINCE = "2025-01-01";
     const STORAGE_KEY = "puggu_dreams_v7";
     const TEMP_UNLOCK_KEY = "puggu_temp_unlock_v1";
+    localStorage.removeItem(TEMP_UNLOCK_KEY);
     const savedData = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    const params = new URLSearchParams(location.search);
-    const previewMode = params.get("preview") === "1";
-
-    // Set to true for a quick repo-wide temp unlock, or toggle via the header button / Alt+G.
-    const DEFAULT_TEMP_UNLOCK = true;
-    let tempUnlockAll = (() => {
-      if (params.get("lock") === "1") {
-        localStorage.setItem(TEMP_UNLOCK_KEY, "0");
-        return false;
-      }
-      const stored = localStorage.getItem(TEMP_UNLOCK_KEY);
-      if (stored === null) return DEFAULT_TEMP_UNLOCK;
-      return stored === "1";
-    })();
+    const previewMode = new URLSearchParams(location.search).get("preview") === "1";
 
     let tuneOn = false, tuneTimer = null, audioCtx = null, masterGain = null;
     const birthdayNotes = [
@@ -650,37 +632,26 @@
 
     function updateGifts() {
       const now = new Date();
-      const tempBtn = document.getElementById("tempUnlockBtn");
-      if (tempBtn) {
-        tempBtn.classList.toggle("active", tempUnlockAll);
-        tempBtn.textContent = tempUnlockAll ? "TEMP ON" : "TEMP UNLOCK";
-      }
       gifts.forEach((g) => {
         const link = document.querySelector(`.gift-link[data-gift="${g.id}"]`);
         const timerEl = document.querySelector(`.gift-timer[data-timer="${g.id}"]`);
         if (!link || !timerEl) return;
         const startToday = new Date(now);
         startToday.setHours(g.hour, 0, 0, 0);
-        const unlocked = previewMode || tempUnlockAll || now >= startToday;
+        const unlocked = previewMode || now >= startToday;
         link.classList.toggle("locked", !unlocked);
         link.dataset.unlocked = unlocked ? "1" : "0";
-        link.href = (previewMode || tempUnlockAll) ? `${g.href}?preview=1` : g.href;
+        link.href = previewMode ? `${g.href}?preview=1` : g.href;
         timerEl.textContent = unlocked ? "OPEN" : fmtCountdown(startToday - now);
       });
     }
-
-    document.getElementById("tempUnlockBtn").addEventListener("click", () => {
-      tempUnlockAll = !tempUnlockAll;
-      localStorage.setItem(TEMP_UNLOCK_KEY, tempUnlockAll ? "1" : "0");
-      updateGifts();
-    });
 
     document.querySelectorAll(".gift-link").forEach((link) => {
       link.addEventListener("click", (e) => {
         const id = Number(link.dataset.gift);
         const g = gifts.find((x) => x.id === id);
         if (!g) return;
-        const unlocked = link.dataset.unlocked === "1" || previewMode || tempUnlockAll;
+        const unlocked = link.dataset.unlocked === "1" || previewMode;
         if (!unlocked) {
           e.preventDefault();
           const now = new Date();
@@ -898,11 +869,6 @@
 
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") { modal.classList.remove("open"); letterModal.classList.remove("open"); }
-      if (e.altKey && e.key.toLowerCase() === "g") {
-        tempUnlockAll = !tempUnlockAll;
-        localStorage.setItem(TEMP_UNLOCK_KEY, tempUnlockAll ? "1" : "0");
-        updateGifts();
-      }
     });
 
     (() => {
