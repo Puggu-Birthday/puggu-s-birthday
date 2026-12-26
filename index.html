@@ -30,6 +30,10 @@
       html, body, *, *::before, *::after {
         cursor: none !important;
       }
+      textarea, input {
+        cursor: text !important;
+        user-select: text;
+      }
     }
 
     /* Curved grid backdrop */
@@ -214,7 +218,7 @@
       align-items: center;
       justify-content: center;
       perspective: 1380px;
-      z-index: 15;
+      z-index: 26;
     }
 
     .cylinder {
@@ -241,6 +245,7 @@
       backface-visibility: visible;
       transform-style: preserve-3d;
       will-change: transform, filter, opacity;
+      pointer-events: auto;
     }
     .card.filtered-out { opacity: 0.14; pointer-events: none; }
     .card small { font-size: 10px; letter-spacing: 0.09em; opacity: 0.88; text-transform: uppercase; }
@@ -260,7 +265,7 @@
       background-size: cover;
       background-position: center;
       box-shadow: 0 18px 42px rgba(0,0,0,0.22);
-      z-index: 25;
+      z-index: 30;
       will-change: transform;
     }
     body.zg-active .scene { display: none; }
@@ -352,9 +357,7 @@
       transition: transform 90ms ease-out, opacity 120ms ease-out;
       filter: drop-shadow(0 4px 10px rgba(225, 29, 72, 0.35));
     }
-    #customHeartCursor.active {
-      opacity: 1;
-    }
+    #customHeartCursor.active { opacity: 1; }
     #customHeartCursor.grabbing {
       transform: translate3d(var(--cx, -120px), var(--cy, -120px), 0) translate(-50%, -50%) scale(1.18);
     }
@@ -386,6 +389,30 @@
       background-size: cover;
       background-position: center;
       box-shadow: 0 30px 80px rgba(0,0,0,0.22);
+      position: relative;
+      overflow: hidden;
+    }
+    .modal-box::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(15, 8, 12, 0.78), rgba(15, 8, 12, 0.18));
+      pointer-events: none;
+    }
+    .modal-box > * { position: relative; z-index: 1; }
+    .modal-textarea {
+      width: 100%;
+      min-height: 92px;
+      margin-top: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.45);
+      background: rgba(0,0,0,0.35);
+      color: #fff;
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 14px;
+      line-height: 1.5;
+      resize: vertical;
     }
     .letter-card {
       width: min(560px, 92vw);
@@ -444,7 +471,6 @@
     <button class="sound-btn" id="soundBtn">SOUND OFF</button>
   </header>
 
-  <!-- Static, large center cutout (swap to <model-viewer> if you prefer a .glb) -->
   <div class="hero-center" id="hero">
     <img
       class="hero-girl-img"
@@ -512,17 +538,23 @@
     </svg>
   </div>
 
-  <!-- Memory Modal -->
+  <!-- Memory Note Modal -->
   <div class="modal" id="modal">
     <div class="modal-box" id="modalBox">
-      <small id="modalCat"></small>
+      <div style="display:flex;justify-content:space-between;gap:12px;">
+        <small id="modalCat"></small>
+        <small id="modalDate" style="opacity:0.85;"></small>
+      </div>
       <div>
         <h2 id="modalTitle" style="font-size: 30px; letter-spacing: -0.03em; margin-bottom: 8px;"></h2>
-        <p id="modalNote" style="opacity: 0.92; font-size: 14px; line-height: 1.5;"></p>
+        <p id="modalNote" style="opacity: 0.95; font-size: 14px; line-height: 1.55;"></p>
+        <textarea id="modalNoteInput" class="modal-textarea" hidden placeholder="Write a memory note for Puggu..."></textarea>
       </div>
     </div>
     <div class="modal-actions">
       <button class="outline" id="prevBtn">PREVIOUS</button>
+      <button class="outline" id="editNoteBtn">EDIT NOTE</button>
+      <button id="saveNoteBtn" hidden>SAVE NOTE</button>
       <button id="closeBtn">CLOSE</button>
       <button class="outline" id="nextBtn">NEXT</button>
     </div>
@@ -543,18 +575,20 @@
 
   <script>
     const TOGETHER_SINCE = "2025-01-01";
+    const NOTE_STORAGE_KEY = "puggu_memory_notes_v1";
+    const savedNotes = JSON.parse(localStorage.getItem(NOTE_STORAGE_KEY) || "{}");
 
     const memories = [
-      { title: "Where It All Started", cat: "FIRSTS", note: "The day everything changed.", bg: "linear-gradient(135deg,#ff758f,#ff7eb3)", y: -70 },
-      { title: "Late Night Talks", cat: "FAVORITES", note: "Hours that felt like minutes.", bg: "linear-gradient(135deg,#590d22,#c9184a)", y: 55 },
-      { title: "Golden Hour Walk", cat: "TRIPS", note: "My favorite view was next to me.", bg: "linear-gradient(135deg,#f7971e,#ffd200)", y: -25 },
-      { title: "Our Favorite Laugh", cat: "INSIDE JOKES", note: "Still undefeated.", bg: "linear-gradient(135deg,#ff5e62,#ff9966)", y: 72 },
-      { title: "First Coffee Together", cat: "FIRSTS", note: "Worth every sip.", bg: "linear-gradient(135deg,#8e2de2,#4a00e0)", y: -65 },
-      { title: "Weekend Escape", cat: "TRIPS", note: "Take me back to this afternoon.", bg: "linear-gradient(135deg,#0f2027,#2c5364)", y: 32 },
-      { title: "Rainy Day Playlist", cat: "FAVORITES", note: "On repeat forever.", bg: "linear-gradient(135deg,#3a1c71,#d76d77)", y: -50 },
-      { title: "Puchka Moments", cat: "INSIDE JOKES", note: "Zero regrets.", bg: "linear-gradient(135deg,#d90429,#ff758f)", y: 60 },
-      { title: "Wish #1 For This Year", cat: "WISHES", note: "More travel, less stress, all your dreams.", bg: "linear-gradient(135deg,#f12711,#f5af19)", y: -35 },
-      { title: "Always Your Safe Place", cat: "WISHES", note: "Happy birthday, Puggu.", bg: "linear-gradient(135deg,#1d1d1f,#e11d48)", y: 45 }
+      { title: "Where It All Started", cat: "FIRSTS", date: "Day 1", note: "The day everything changed.", bg: "linear-gradient(135deg,#ff758f,#ff7eb3)", y: -70 },
+      { title: "Late Night Talks", cat: "FAVORITES", date: "2:14 AM", note: "Hours that felt like minutes.", bg: "linear-gradient(135deg,#590d22,#c9184a)", y: 55 },
+      { title: "Golden Hour Walk", cat: "TRIPS", date: "Sunset", note: "My favorite view was next to me.", bg: "linear-gradient(135deg,#f7971e,#ffd200)", y: -25 },
+      { title: "Our Favorite Laugh", cat: "INSIDE JOKES", date: "Always", note: "Still undefeated.", bg: "linear-gradient(135deg,#ff5e62,#ff9966)", y: 72 },
+      { title: "First Coffee Together", cat: "FIRSTS", date: "Morning", note: "Worth every sip.", bg: "linear-gradient(135deg,#8e2de2,#4a00e0)", y: -65 },
+      { title: "Weekend Escape", cat: "TRIPS", date: "Getaway", note: "Take me back to this afternoon.", bg: "linear-gradient(135deg,#0f2027,#2c5364)", y: 32 },
+      { title: "Rainy Day Playlist", cat: "FAVORITES", date: "On Loop", note: "On repeat forever.", bg: "linear-gradient(135deg,#3a1c71,#d76d77)", y: -50 },
+      { title: "Puchka Moments", cat: "INSIDE JOKES", date: "Street Side", note: "Zero regrets.", bg: "linear-gradient(135deg,#d90429,#ff758f)", y: 60 },
+      { title: "Wish #1 For This Year", cat: "WISHES", date: "2026", note: "More travel, less stress, all your dreams.", bg: "linear-gradient(135deg,#f12711,#f5af19)", y: -35 },
+      { title: "Always Your Safe Place", cat: "WISHES", date: "Forever", note: "Happy birthday, Puggu.", bg: "linear-gradient(135deg,#1d1d1f,#e11d48)", y: 45 }
     ];
 
     const cylinder = document.getElementById("cylinder");
@@ -604,12 +638,29 @@
     updateHud();
     setInterval(updateHud, 30000);
 
+    let dragStartX = 0, dragStartY = 0, didDrag = false;
+    let targetRotY = 0, currentRotY = 0, spinVelocity = 0;
+    let targetTiltX = -4, currentTiltX = -4;
+    let scrollBoostTimer = 0, isDraggingCyl = false, lastX = 0, time = 0;
+    const baseDrift = -0.09;
+    const MAX_SPIN_VELOCITY = 26;
+
     const cylCards = memories.map((m, i) => {
       const el = document.createElement("div");
       el.className = "card";
       el.style.background = m.bg;
       el.innerHTML = `<small>${m.cat}</small><h3>${m.title}</h3>`;
-      el.addEventListener("click", () => openModal(i));
+      el.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        didDrag = false;
+      });
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (didDrag) return;
+        openModal(i);
+      });
       cylinder.appendChild(el);
       return { el, angle: i * step, baseY: m.y, phase: i * 0.85, cat: m.cat };
     });
@@ -629,12 +680,15 @@
         vy: (Math.random() - 0.5) * 4.2,
         angle: (i % 2 === 0 ? -1 : 1) * (4 + (i % 5)),
         va: (Math.random() - 0.5) * 0.65,
-        dragging: false, moved: false, ox: 0, oy: 0
+        dragging: false, moved: false, ox: 0, oy: 0, sx: 0, sy: 0
       };
 
       el.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
         state.dragging = true;
         state.moved = false;
+        state.sx = e.clientX;
+        state.sy = e.clientY;
         state.ox = e.clientX - state.x;
         state.oy = e.clientY - state.y;
         el.setPointerCapture(e.pointerId);
@@ -645,7 +699,7 @@
         const ny = e.clientY - state.oy;
         state.vx = (nx - state.x) * 0.45;
         state.vy = (ny - state.y) * 0.45;
-        if (Math.hypot(state.vx, state.vy) > 1.5) state.moved = true;
+        if (Math.hypot(e.clientX - state.sx, e.clientY - state.sy) > 6) state.moved = true;
         state.x = nx;
         state.y = ny;
       });
@@ -673,12 +727,6 @@
       link.addEventListener("click", () => setFilter(link.dataset.filter));
     });
 
-    let targetRotY = 0, currentRotY = 0, spinVelocity = 0;
-    let targetTiltX = -4, currentTiltX = -4;
-    let scrollBoostTimer = 0, isDraggingCyl = false, lastX = 0, time = 0;
-    const baseDrift = -0.09;
-    const MAX_SPIN_VELOCITY = 26;
-
     window.addEventListener("resize", () => {
       radius = Math.min(window.innerWidth * 0.38, 520);
     });
@@ -696,6 +744,9 @@
 
     scene.addEventListener("pointerdown", (e) => {
       if (e.target.closest(".card")) return;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      didDrag = false;
       isDraggingCyl = true;
       lastX = e.clientX;
     });
@@ -714,6 +765,7 @@
       const ny = e.clientY / window.innerHeight - 0.5;
       targetTiltX = ny * -14;
       if (isDraggingCyl) {
+        if (Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 6) didDrag = true;
         const dx = e.clientX - lastX;
         spinVelocity = Math.max(-MAX_SPIN_VELOCITY, Math.min(MAX_SPIN_VELOCITY, spinVelocity + dx * 0.14));
         targetRotY += dx * 0.35;
@@ -746,22 +798,53 @@
     const modal = document.getElementById("modal");
     const modalBox = document.getElementById("modalBox");
     const modalCat = document.getElementById("modalCat");
+    const modalDate = document.getElementById("modalDate");
     const modalTitle = document.getElementById("modalTitle");
     const modalNote = document.getElementById("modalNote");
+    const modalNoteInput = document.getElementById("modalNoteInput");
+    const editNoteBtn = document.getElementById("editNoteBtn");
+    const saveNoteBtn = document.getElementById("saveNoteBtn");
+
+    function setEditMode(editing) {
+      modalNote.hidden = editing;
+      modalNoteInput.hidden = !editing;
+      editNoteBtn.hidden = editing;
+      saveNoteBtn.hidden = !editing;
+      if (editing) modalNoteInput.focus();
+    }
 
     function openModal(idx) {
       activeIndex = (idx + memories.length) % memories.length;
       const m = memories[activeIndex];
+      const text = savedNotes[activeIndex] ?? m.note;
       modalBox.style.background = m.bg;
       modalCat.textContent = m.cat;
+      modalDate.textContent = m.date || "";
       modalTitle.textContent = m.title;
-      modalNote.textContent = m.note;
+      modalNote.textContent = text;
+      modalNoteInput.value = text;
+      setEditMode(false);
       modal.classList.add("open");
       beep(700, 0.06);
     }
+
+    editNoteBtn.onclick = () => setEditMode(true);
+    saveNoteBtn.onclick = () => {
+      const updated = modalNoteInput.value.trim() || memories[activeIndex].note;
+      savedNotes[activeIndex] = updated;
+      localStorage.setItem(NOTE_STORAGE_KEY, JSON.stringify(savedNotes));
+      modalNote.textContent = updated;
+      setEditMode(false);
+      beep(780, 0.06);
+    };
+
     document.getElementById("closeBtn").onclick = () => modal.classList.remove("open");
     document.getElementById("prevBtn").onclick = () => openModal(activeIndex - 1);
     document.getElementById("nextBtn").onclick = () => openModal(activeIndex + 1);
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("open");
+    });
 
     const letterModal = document.getElementById("letterModal");
     document.getElementById("openLetterBtn").onclick = () => {
@@ -769,6 +852,16 @@
       beep(740, 0.07);
     };
     document.getElementById("closeLetterBtn").onclick = () => letterModal.classList.remove("open");
+    letterModal.addEventListener("click", (e) => {
+      if (e.target === letterModal) letterModal.classList.remove("open");
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        modal.classList.remove("open");
+        letterModal.classList.remove("open");
+      }
+    });
 
     // Heart cursor cake & sparkle trail + click burst
     (() => {
