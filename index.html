@@ -75,7 +75,7 @@
     .clocks span b { color: var(--ink); }
 
     nav {
-      display: flex; gap: 10px; flex-wrap: wrap;
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
       background: rgba(255,255,255,0.86); padding: 5px 12px; border-radius: 999px;
     }
     nav a {
@@ -85,6 +85,11 @@
     nav a:hover { color: var(--accent); }
     nav a.locked { opacity: 0.65; border: 1px dashed rgba(225, 29, 72, 0.45); }
     .gift-timer { font-variant-numeric: tabular-nums; color: var(--accent); }
+    .temp-unlock-btn {
+      border: 1px solid var(--accent); background: rgba(225, 29, 72, 0.1); color: var(--accent);
+      font: inherit; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+    }
+    .temp-unlock-btn.active { background: var(--accent); color: #fff; }
 
     .sound-btn {
       background: rgba(255,255,255,0.88); border: none; font: inherit; font-weight: 800;
@@ -363,6 +368,7 @@
       <a class="gift-link" data-gift="1" data-hour="6" href="./gift-1.html">GIFT 1 . 6AM <span class="gift-timer" data-timer="1">--:--:--</span></a>
       <a class="gift-link" data-gift="2" data-hour="12" href="./gift-2.html">GIFT 2 . 12PM <span class="gift-timer" data-timer="2">--:--:--</span></a>
       <a class="gift-link" data-gift="3" data-hour="18" href="./gift-3.html">GIFT 3 . 6PM <span class="gift-timer" data-timer="3">--:--:--</span></a>
+      <button type="button" class="temp-unlock-btn" id="tempUnlockBtn" title="Temporarily unlock all gifts for preview">TEMP UNLOCK</button>
     </nav>
     <button class="sound-btn" id="soundBtn">TUNE OFF</button>
   </header>
@@ -465,15 +471,10 @@
       </div>
       <div class="letter-scroll" id="loveLetterBody">
         <p>Happy birthday, Puggu. On your morning, I want you to leave your highlighter caps on the desk and let yourself feel genuinely spoiled. You have a rare way of turning ordinary rooms into places people want to stay, whether that is humming a song while packing your bag or asking twice if everyone has eaten.</p>
-
         <p>We have had rough edges this year. I know there were moments where my tone came out sharp, my replies were too short, or I missed the quiet hint that you needed a hug instead of advice. I own that without excuses. Growing up together means learning how to soften our voices before pride builds a wall.</p>
-
         <p>Watching you chase medicine still amazes me. Half the world sees textbooks and numbers; I see the future doctor who will warm her stethoscope between her palms before touching a child's chest. Even on days when a mock test stings, your patience with difficult chapters proves you belong in that coat.</p>
-
         <p>One day, when we have the time, savings, and steadiness to launch a community initiative of our own, I picture simple things first: eye checkups in small towns, notebooks for kids who share one pencil, and a corner where elders are never rushed out the door. Real care does not need a loud stage.</p>
-
         <p>I also love our quieter blueprints: a sunny balcony with herbs in clay pots, three noisy kids someday arguing over who gets the window seat, and both sets of our parents sharing morning chai with zero rush. Four generations under one roof sounds loud, messy, and deeply lucky.</p>
-
         <p>Until all those chapters arrive, I want your present to feel sweet too. Hot gulab jamun after a rainstorm, fresh gel pens, window seats on late trains, voice notes that make you snort-laugh, and a partner who stays in your corner on both loud wins and quiet days. Happy birthday, my favorite person.</p>
       </div>
     </div>
@@ -485,8 +486,22 @@
   <script>
     const TOGETHER_SINCE = "2025-01-01";
     const STORAGE_KEY = "puggu_dreams_v7";
+    const TEMP_UNLOCK_KEY = "puggu_temp_unlock_v1";
     const savedData = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    const previewMode = new URLSearchParams(location.search).get("preview") === "1";
+    const params = new URLSearchParams(location.search);
+    const previewMode = params.get("preview") === "1";
+
+    // Set to true for a quick repo-wide temp unlock, or toggle via the header button / Alt+G.
+    const DEFAULT_TEMP_UNLOCK = true;
+    let tempUnlockAll = (() => {
+      if (params.get("lock") === "1") {
+        localStorage.setItem(TEMP_UNLOCK_KEY, "0");
+        return false;
+      }
+      const stored = localStorage.getItem(TEMP_UNLOCK_KEY);
+      if (stored === null) return DEFAULT_TEMP_UNLOCK;
+      return stored === "1";
+    })();
 
     let tuneOn = false, tuneTimer = null, audioCtx = null, masterGain = null;
     const birthdayNotes = [
@@ -635,26 +650,37 @@
 
     function updateGifts() {
       const now = new Date();
+      const tempBtn = document.getElementById("tempUnlockBtn");
+      if (tempBtn) {
+        tempBtn.classList.toggle("active", tempUnlockAll);
+        tempBtn.textContent = tempUnlockAll ? "TEMP ON" : "TEMP UNLOCK";
+      }
       gifts.forEach((g) => {
         const link = document.querySelector(`.gift-link[data-gift="${g.id}"]`);
         const timerEl = document.querySelector(`.gift-timer[data-timer="${g.id}"]`);
         if (!link || !timerEl) return;
         const startToday = new Date(now);
         startToday.setHours(g.hour, 0, 0, 0);
-        const unlocked = previewMode || now >= startToday;
+        const unlocked = previewMode || tempUnlockAll || now >= startToday;
         link.classList.toggle("locked", !unlocked);
         link.dataset.unlocked = unlocked ? "1" : "0";
-        link.href = previewMode ? `${g.href}?preview=1` : g.href;
+        link.href = (previewMode || tempUnlockAll) ? `${g.href}?preview=1` : g.href;
         timerEl.textContent = unlocked ? "OPEN" : fmtCountdown(startToday - now);
       });
     }
+
+    document.getElementById("tempUnlockBtn").addEventListener("click", () => {
+      tempUnlockAll = !tempUnlockAll;
+      localStorage.setItem(TEMP_UNLOCK_KEY, tempUnlockAll ? "1" : "0");
+      updateGifts();
+    });
 
     document.querySelectorAll(".gift-link").forEach((link) => {
       link.addEventListener("click", (e) => {
         const id = Number(link.dataset.gift);
         const g = gifts.find((x) => x.id === id);
         if (!g) return;
-        const unlocked = link.dataset.unlocked === "1" || previewMode;
+        const unlocked = link.dataset.unlocked === "1" || previewMode || tempUnlockAll;
         if (!unlocked) {
           e.preventDefault();
           const now = new Date();
@@ -681,96 +707,16 @@
     ];
 
     const memories = [
-      {
-        title: "Stethoscope Warmth",
-        cat: "NEET",
-        date: "Day 142 Left",
-        note: "Two more months of flashcards and you will be the doctor who warms cold metal before every checkup. Keep your chin up tonight.",
-        bg: "linear-gradient(135deg,#e11d48,#ff758f)",
-        photo: "",
-        y: -70
-      },
-      {
-        title: "Fresh Gel Pens",
-        cat: "MILESTONES",
-        date: "Small Joy",
-        note: "May your revision notebooks stay neat, your margins fill with doodles, and every tricky diagram finally click on the first read.",
-        bg: "linear-gradient(135deg,#590d22,#c9184a)",
-        photo: "",
-        y: 55
-      },
-      {
-        title: "Monsoon Window Seat",
-        cat: "US",
-        date: "Rainy Plans",
-        note: "Save a corner seat by the glass for us. One song on repeat, two paper cups of ginger tea, and zero hurry to get anywhere.",
-        bg: "linear-gradient(135deg,#0f2027,#2c5364)",
-        photo: "",
-        y: -25
-      },
-      {
-        title: "Balcony Herb Pots",
-        cat: "FAMILY",
-        date: "Someday Yard",
-        note: "Mint, tulsi, and fairy lights along the railing. A quiet terrace where our parents can stretch their legs after dinner.",
-        bg: "linear-gradient(135deg,#ff5e62,#ff9966)",
-        photo: "",
-        y: 72
-      },
-      {
-        title: "Sunday Chai Table",
-        cat: "FAMILY",
-        date: "Four Generations",
-        note: "Picture two sets of parents trading old stories while three kids someday beg for one extra biscuit before homework starts.",
-        bg: "linear-gradient(135deg,#8e2de2,#4a00e0)",
-        photo: "",
-        y: -65
-      },
-      {
-        title: "Street Food Detour",
-        cat: "US",
-        date: "Cheat Night",
-        note: "After your next big test, no calorie counting and no guilt. Just hot snacks, loud laughs, and walking home slow.",
-        bg: "linear-gradient(135deg,#f7971e,#ffd200)",
-        photo: "",
-        y: 32
-      },
-      {
-        title: "Village Eye Van",
-        cat: "NGO",
-        date: "Future Spark",
-        note: "When our future initiative is ready, I want kids getting clear glasses and real checkups without traveling half a day.",
-        bg: "linear-gradient(135deg,#3a1c71,#d76d77)",
-        photo: "",
-        y: -50
-      },
-      {
-        title: "Voice Note Vault",
-        cat: "US",
-        date: "Keep Smiling",
-        note: "Your sleepy goodnights and random 2 a.m. biology facts are still my favorite audio files on earth.",
-        bg: "linear-gradient(135deg,#d90429,#ff758f)",
-        photo: "",
-        y: 60
-      },
-      {
-        title: "First Nameplate",
-        cat: "NEET",
-        date: "Countdown On",
-        note: "Brass letters catching afternoon sun outside your room. Every tired hour you give this desk is buying that moment.",
-        bg: "linear-gradient(135deg,#f12711,#f5af19)",
-        photo: "",
-        y: -35
-      },
-      {
-        title: "Candle Wish #1",
-        cat: "MILESTONES",
-        date: "Birthday 2026",
-        note: "Make a selfish wish first, Puggu. You spend so much energy holding everyone else together that you deserve to go first today.",
-        bg: "linear-gradient(135deg,#1d1d1f,#e11d48)",
-        photo: "",
-        y: 45
-      }
+      { title: "Stethoscope Warmth", cat: "NEET", date: "Day 142 Left", note: "Two more months of flashcards and you will be the doctor who warms cold metal before every checkup. Keep your chin up tonight.", bg: "linear-gradient(135deg,#e11d48,#ff758f)", photo: "", y: -70 },
+      { title: "Fresh Gel Pens", cat: "MILESTONES", date: "Small Joy", note: "May your revision notebooks stay neat, your margins fill with doodles, and every tricky diagram finally click on the first read.", bg: "linear-gradient(135deg,#590d22,#c9184a)", photo: "", y: 55 },
+      { title: "Monsoon Window Seat", cat: "US", date: "Rainy Plans", note: "Save a corner seat by the glass for us. One song on repeat, two paper cups of ginger tea, and zero hurry to get anywhere.", bg: "linear-gradient(135deg,#0f2027,#2c5364)", photo: "", y: -25 },
+      { title: "Balcony Herb Pots", cat: "FAMILY", date: "Someday Yard", note: "Mint, tulsi, and fairy lights along the railing. A quiet terrace where our parents can stretch their legs after dinner.", bg: "linear-gradient(135deg,#ff5e62,#ff9966)", photo: "", y: 72 },
+      { title: "Sunday Chai Table", cat: "FAMILY", date: "Four Generations", note: "Picture two sets of parents trading old stories while three kids someday beg for one extra biscuit before homework starts.", bg: "linear-gradient(135deg,#8e2de2,#4a00e0)", photo: "", y: -65 },
+      { title: "Street Food Detour", cat: "US", date: "Cheat Night", note: "After your next big test, no calorie counting and no guilt. Just hot snacks, loud laughs, and walking home slow.", bg: "linear-gradient(135deg,#f7971e,#ffd200)", photo: "", y: 32 },
+      { title: "Village Eye Van", cat: "NGO", date: "Future Spark", note: "When our future initiative is ready, I want kids getting clear glasses and real checkups without traveling half a day.", bg: "linear-gradient(135deg,#3a1c71,#d76d77)", photo: "", y: -50 },
+      { title: "Voice Note Vault", cat: "US", date: "Keep Smiling", note: "Your sleepy goodnights and random 2 a.m. biology facts are still my favorite audio files on earth.", bg: "linear-gradient(135deg,#d90429,#ff758f)", photo: "", y: 60 },
+      { title: "First Nameplate", cat: "NEET", date: "Countdown On", note: "Brass letters catching afternoon sun outside your room. Every tired hour you give this desk is buying that moment.", bg: "linear-gradient(135deg,#f12711,#f5af19)", photo: "", y: -35 },
+      { title: "Candle Wish #1", cat: "MILESTONES", date: "Birthday 2026", note: "Make a selfish wish first, Puggu. You spend so much energy holding everyone else together that you deserve to go first today.", bg: "linear-gradient(135deg,#1d1d1f,#e11d48)", photo: "", y: 45 }
     ];
 
     function getMemoryView(idx) {
@@ -952,6 +898,11 @@
 
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") { modal.classList.remove("open"); letterModal.classList.remove("open"); }
+      if (e.altKey && e.key.toLowerCase() === "g") {
+        tempUnlockAll = !tempUnlockAll;
+        localStorage.setItem(TEMP_UNLOCK_KEY, tempUnlockAll ? "1" : "0");
+        updateGifts();
+      }
     });
 
     (() => {
