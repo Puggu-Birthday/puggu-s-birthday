@@ -205,6 +205,64 @@
       will-change: transform, opacity; filter: drop-shadow(0 6px 14px rgba(225, 29, 72, 0.24));
     }
 
+    /* Birthday Entrance: dim light -> bright glow, balloons, sprinkles */
+    #birthdayIntro {
+      position: fixed; inset: 0; z-index: 200;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 228, 236, 0.16), rgba(14, 8, 16, 0.96) 72%);
+      display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 18px;
+      overflow: hidden; transition: opacity 1.1s ease, filter 1.1s ease;
+    }
+    #birthdayIntro.brighten {
+      background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.96), rgba(255, 240, 246, 0.85) 68%, rgba(255, 249, 251, 0.45));
+    }
+    #birthdayIntro.done { opacity: 0; pointer-events: none; }
+
+    .intro-card {
+      position: relative; z-index: 3; text-align: center; padding: 28px 36px;
+      border-radius: 24px; background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff; max-width: 440px; transition: color 0.9s ease, background 0.9s ease;
+    }
+    #birthdayIntro.brighten .intro-card {
+      background: rgba(255, 255, 255, 0.82); color: var(--ink);
+      box-shadow: 0 24px 70px rgba(225, 29, 72, 0.18);
+    }
+    .intro-card small { letter-spacing: 0.16em; font-weight: 800; opacity: 0.85; display: block; margin-bottom: 8px; }
+    .intro-card h1 { font-size: clamp(28px, 5vw, 42px); letter-spacing: -0.03em; margin-bottom: 10px; }
+    .intro-card p { font-size: 14px; line-height: 1.6; opacity: 0.92; margin-bottom: 18px; }
+    .intro-btn {
+      background: var(--accent); color: #fff; border: none; padding: 12px 24px;
+      border-radius: 999px; font-weight: 800; letter-spacing: 0.08em; font-size: 12px;
+      box-shadow: 0 12px 30px rgba(225, 29, 72, 0.35);
+    }
+
+    #celebrationLayer {
+      position: fixed; inset: 0; pointer-events: none !important; z-index: 75; overflow: hidden;
+    }
+    .balloon {
+      position: fixed; bottom: -140px; width: 46px; height: 58px; border-radius: 50% 50% 46% 46%;
+      opacity: 0.92; animation: floatBalloon var(--dur, 8s) ease-in forwards;
+      box-shadow: inset -8px -10px 18px rgba(0,0,0,0.12), 0 12px 24px rgba(225,29,72,0.16);
+    }
+    .balloon::after {
+      content: ""; position: absolute; left: 50%; top: 100%; width: 1.5px; height: 54px;
+      background: rgba(122, 92, 104, 0.45); transform: translateX(-50%);
+    }
+    @keyframes floatBalloon {
+      0% { transform: translate3d(0, 0, 0) rotate(-4deg); opacity: 0; }
+      12% { opacity: 0.95; }
+      50% { transform: translate3d(var(--sway, 28px), -55vh, 0) rotate(5deg); }
+      100% { transform: translate3d(calc(var(--sway, 28px) * -0.6), -125vh, 0) rotate(-3deg); opacity: 0; }
+    }
+    .sprinkle {
+      position: fixed; top: -24px; width: 8px; height: 14px; border-radius: 3px;
+      animation: fallSprinkle var(--fdur, 4.8s) linear forwards;
+    }
+    @keyframes fallSprinkle {
+      0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+      100% { transform: translate3d(var(--drift, 40px), 108vh, 0) rotate(540deg); opacity: 0.15; }
+    }
+
     #customHeartCursor {
       position: fixed; left: 0; top: 0; width: 28px; height: 28px;
       pointer-events: none !important; z-index: 99999; opacity: 0;
@@ -277,6 +335,17 @@
   </style>
 </head>
 <body>
+  <div id="birthdayIntro">
+    <div class="intro-card">
+      <small>DIM LIGHTS . WARM GLOW</small>
+      <h1>Happy Birthday, Puggu</h1>
+      <p>Tap to turn on the lights, float the balloons, sprinkle the sky, and play your birthday tune.</p>
+      <button class="intro-btn" id="startCelebrationBtn">TURN ON THE LIGHTS</button>
+    </div>
+  </div>
+
+  <div id="celebrationLayer" aria-hidden="true"></div>
+
   <div class="grid-bg"></div>
   <div class="edge-blur-top"></div>
   <div class="edge-blur-bottom"></div>
@@ -294,7 +363,7 @@
       <a class="gift-link" data-gift="2" data-hour="12" href="./gift-2.html">GIFT 2 . 12PM <span class="gift-timer" data-timer="2">--:--:--</span></a>
       <a class="gift-link" data-gift="3" data-hour="18" href="./gift-3.html">GIFT 3 . 6PM <span class="gift-timer" data-timer="3">--:--:--</span></a>
     </nav>
-    <button class="sound-btn" id="soundBtn">SOUND OFF</button>
+    <button class="sound-btn" id="soundBtn">TUNE OFF</button>
   </header>
 
   <div class="hero-center" id="hero">
@@ -421,9 +490,136 @@
 
   <script>
     const TOGETHER_SINCE = "2025-01-01";
-    const STORAGE_KEY = "puggu_dreams_v5";
+    const STORAGE_KEY = "puggu_dreams_v6";
     const savedData = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
     const previewMode = new URLSearchParams(location.search).get("preview") === "1";
+
+    // Soft, cozy Happy Birthday music box melody (Web Audio API)
+    let tuneOn = false, tuneTimer = null, audioCtx = null, masterGain = null;
+    const birthdayNotes = [
+      [392.00, 0.36], [392.00, 0.24], [440.00, 0.62], [392.00, 0.62], [523.25, 0.62], [493.88, 1.15],
+      [392.00, 0.36], [392.00, 0.24], [440.00, 0.62], [392.00, 0.62], [587.33, 0.62], [523.25, 1.15],
+      [392.00, 0.36], [392.00, 0.24], [783.99, 0.62], [659.25, 0.62], [523.25, 0.62], [493.88, 0.62], [440.00, 1.15],
+      [698.46, 0.36], [698.46, 0.24], [659.25, 0.62], [523.25, 0.62], [587.33, 0.62], [523.25, 1.35]
+    ];
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.14;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function playBellNote(freq, durSec) {
+      if (!tuneOn || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const overtone = audioCtx.createOscillator();
+      const env = audioCtx.createGain();
+      osc.type = "sine";
+      overtone.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+      overtone.frequency.setValueAtTime(freq * 2, now);
+
+      const overGain = audioCtx.createGain();
+      overGain.gain.value = 0.12;
+      overtone.connect(overGain);
+      overGain.connect(env);
+
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.exponentialRampToValueAtTime(0.45, now + 0.04);
+      env.gain.exponentialRampToValueAtTime(0.0008, now + Math.max(0.25, durSec * 1.15));
+
+      osc.connect(env);
+      env.connect(masterGain);
+      osc.start(now);
+      overtone.start(now);
+      osc.stop(now + durSec * 1.2);
+      overtone.stop(now + durSec * 1.2);
+    }
+
+    function startBirthdayTune() {
+      stopBirthdayTune();
+      tuneOn = true;
+      document.getElementById("soundBtn").textContent = "TUNE ON";
+      ensureAudio();
+      let stepIdx = 0;
+      const tickNote = () => {
+        if (!tuneOn) return;
+        const [freq, beats] = birthdayNotes[stepIdx % birthdayNotes.length];
+        playBellNote(freq, beats * 0.72);
+        stepIdx++;
+        tuneTimer = setTimeout(tickNote, beats * 720);
+      };
+      tickNote();
+    }
+
+    function stopBirthdayTune() {
+      tuneOn = false;
+      clearTimeout(tuneTimer);
+      document.getElementById("soundBtn").textContent = "TUNE OFF";
+    }
+
+    document.getElementById("soundBtn").addEventListener("click", () => {
+      if (tuneOn) stopBirthdayTune();
+      else startBirthdayTune();
+    });
+
+    // Balloons & sprinkles celebration layer
+    const celLayer = document.getElementById("celebrationLayer");
+    const balloonColors = ["#ff758f", "#ffd166", "#ff9ebb", "#c084fc", "#fb7185", "#fda4af"];
+    const sprinkleColors = ["#e11d48", "#ffd166", "#ff758f", "#a78bfa", "#34d399", "#fb923c"];
+
+    function spawnBalloonWave(count = 16) {
+      for (let i = 0; i < count; i++) {
+        const b = document.createElement("div");
+        b.className = "balloon";
+        b.style.left = `${4 + Math.random() * 92}vw`;
+        b.style.background = balloonColors[i % balloonColors.length];
+        b.style.setProperty("--dur", `${6.5 + Math.random() * 5.5}s`);
+        b.style.setProperty("--sway", `${(Math.random() - 0.5) * 90}px`);
+        b.style.animationDelay = `${Math.random() * 1.4}s`;
+        celLayer.appendChild(b);
+        setTimeout(() => b.remove(), 13500);
+      }
+    }
+
+    function spawnSprinkles(count = 48) {
+      for (let i = 0; i < count; i++) {
+        const s = document.createElement("div");
+        s.className = "sprinkle";
+        s.style.left = `${Math.random() * 100}vw`;
+        s.style.background = sprinkleColors[i % sprinkleColors.length];
+        s.style.setProperty("--fdur", `${3.2 + Math.random() * 3.4}s`);
+        s.style.setProperty("--drift", `${(Math.random() - 0.5) * 140}px`);
+        s.style.animationDelay = `${Math.random() * 0.9}s`;
+        celLayer.appendChild(s);
+        setTimeout(() => s.remove(), 7500);
+      }
+    }
+
+    function triggerLightUpCelebration() {
+      const intro = document.getElementById("birthdayIntro");
+      intro.classList.add("brighten");
+      spawnBalloonWave(20);
+      spawnSprinkles(65);
+      setTimeout(() => spawnBalloonWave(12), 1800);
+      setTimeout(() => spawnSprinkles(40), 2200);
+      setTimeout(() => intro.classList.add("done"), 950);
+    }
+
+    document.getElementById("startCelebrationBtn").addEventListener("click", () => {
+      startBirthdayTune();
+      triggerLightUpCelebration();
+    });
+
+    // Gentle ambient balloons & sprinkles on load while dim
+    spawnBalloonWave(8);
+    spawnSprinkles(25);
 
     const gifts = [
       { id: 1, hour: 6,  href: "./gift-1.html", label: "GIFT 1 . 6AM" },
@@ -474,119 +670,29 @@
     setInterval(updateGifts, 1000);
 
     const doodles = [
-      // 0: Stethoscope + heart
       `<svg viewBox="0 0 96 96" fill="none"><path d="M26 22v22a22 22 0 0 0 44 0V22" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M22 22h10M66 22h10" stroke="#ffd6e0" stroke-width="5" stroke-linecap="round"/><path d="M48 66v10a12 12 0 0 0 24 0v-6" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path fill="#ff758f" stroke="#fff" stroke-width="2.5" d="M72 52c0-5-5-8-8-4-3-4-8-1-8 4 0 6 8 11 8 11s8-5 8-11z"/></svg>`,
-      // 1: White coat + sparkle
       `<svg viewBox="0 0 96 96" fill="none"><path d="M36 18h24l18 14-8 16-8-6v36H34V42l-8 6-8-16 18-14z" fill="#fff0f5" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M48 18v34" stroke="#e11d48" stroke-width="3"/><circle cx="76" cy="20" r="4" fill="#ffd166"/><circle cx="20" cy="24" r="3" fill="#ffd166"/></svg>`,
-      // 2: NGO gift box + heart
       `<svg viewBox="0 0 96 96" fill="none"><rect x="20" y="42" width="56" height="36" rx="6" fill="#fff7ed" stroke="#fff" stroke-width="3"/><rect x="16" y="32" width="64" height="14" rx="5" fill="#ffd166" stroke="#fff" stroke-width="2.5"/><path d="M48 32v46" stroke="#e11d48" stroke-width="4"/><path fill="#ff4d8d" d="M48 26c-4-7-14-6-14 2 0 5 14 11 14 11s14-6 14-11c0-8-10-9-14-2z"/></svg>`,
-      // 3: Three cute stars
       `<svg viewBox="0 0 96 96" fill="none"><path fill="#ffd166" stroke="#fff" stroke-width="2.5" d="M48 18l6 14 15 1-11 10 3 15-13-8-13 8 3-15-11-10 15-1 6-14z"/><path fill="#ff9ebb" stroke="#fff" stroke-width="2" d="M24 56l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1 4-9z"/><path fill="#fff0f5" stroke="#fff" stroke-width="2" d="M72 56l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1 4-9z"/></svg>`,
-      // 4: Cozy home + hearts
       `<svg viewBox="0 0 96 96" fill="none"><path d="M18 46L48 20l30 26v32H18V46z" fill="#fff0f5" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/><rect x="40" y="54" width="16" height="24" rx="3" fill="#e11d48"/><path fill="#ff758f" d="M48 43c-3-4-8-3-8 1 0 3 8 7 8 7s8-4 8-7c0-4-5-5-8-1z"/></svg>`,
-      // 5: Tea cup + holding hands
       `<svg viewBox="0 0 96 96" fill="none"><rect x="22" y="38" width="42" height="32" rx="8" fill="#fff7ed" stroke="#fff" stroke-width="3"/><path d="M64 46h8a8 8 0 0 1 0 16h-8" stroke="#fff" stroke-width="4"/><path d="M34 26c0-5 6-5 6-10M48 26c0-5 6-5 6-10" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/></svg>`,
-      // 6: Study book + pencil
       `<svg viewBox="0 0 96 96" fill="none"><path d="M20 26h24a8 8 0 0 1 8 8v38a6 6 0 0 0-6-6H20V26zm56 0H52a8 8 0 0 0-8 8v38a6 6 0 0 1 6-6h26V26z" fill="#fff" stroke="#ffd6e0" stroke-width="2.5"/><path d="M68 18l10 10-28 28-12 2 2-12 28-28z" fill="#ffd166"/></svg>`,
-      // 7: First aid heart
       `<svg viewBox="0 0 96 96" fill="none"><circle cx="48" cy="48" r="28" fill="#fff0f5" stroke="#fff" stroke-width="3"/><path d="M48 32v32M32 48h32" stroke="#e11d48" stroke-width="7" stroke-linecap="round"/></svg>`,
-      // 8: Sun + flowers
       `<svg viewBox="0 0 96 96" fill="none"><circle cx="48" cy="44" r="16" fill="#ffd166" stroke="#fff" stroke-width="3"/><path d="M48 16v8M48 64v8M20 44h8M68 44h8M28 24l6 6M62 58l6 6M68 24l-6 6M34 58l-6 6" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>`,
-      // 9: Birthday cake + heart
       `<svg viewBox="0 0 96 96" fill="none"><rect x="22" y="48" width="52" height="28" rx="8" fill="#fff0f5" stroke="#fff" stroke-width="3"/><path d="M24 54c6-7 12-7 18 0 6 7 12 7 18 0 6-7 10-5 12 0" stroke="#ff758f" stroke-width="4" stroke-linecap="round"/><path d="M48 24v20" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="20" r="5" fill="#ff4d8d"/></svg>`
     ];
 
     const memories = [
-      {
-        title: "Future Dr. Puggu",
-        cat: "NEET",
-        date: "Countdown On",
-        note: "Happy birthday, Puggu! Every day brings you closer to your white coat, your future NGO, and our dream home. Keep going one chapter at a time. Each mock test, late night, and quiet smile counts. I am so proud of you, and I cannot wait to celebrate every milestone ahead.",
-        bg: "linear-gradient(135deg,#e11d48,#ff758f)",
-        photo: "",
-        y: -70
-      },
-      {
-        title: "White Coat Moment",
-        cat: "MILESTONES",
-        date: "Counting Down",
-        note: "One step closer to Doctor Puggu! Do not let one tough score shake your confidence. Every page you read today builds your future clinic and makes our family prouder. Keep counting down the days with hope, because your hard work is already paying off and your best days are coming.",
-        bg: "linear-gradient(135deg,#590d22,#c9184a)",
-        photo: "",
-        y: 55
-      },
-      {
-        title: "Future NGO Plan",
-        cat: "NGO",
-        date: "Planning Together",
-        note: "Look how far you have come, my love! Today is a countdown to the day people call you Doctor with respect. Take a deep breath, stay calm, and trust your memory. You have the heart to heal people, and I am right here cheering for every single hour you put in.",
-        bg: "linear-gradient(135deg,#f7971e,#ffd200)",
-        photo: "",
-        y: -25
-      },
-      {
-        title: "Three Kids Someday",
-        cat: "FAMILY",
-        date: "Future Dream",
-        note: "Happy birthday to my favorite fighter! Every revision sheet is one brick in our future NGO and our happy life. You do not need to finish everything today, just keep moving forward. Count down the days with a smile because your dream is closer than it feels.",
-        bg: "linear-gradient(135deg,#ff5e62,#ff9966)",
-        photo: "",
-        y: 72
-      },
-      {
-        title: "Parents Under One Roof",
-        cat: "FAMILY",
-        date: "Forever Home",
-        note: "Celebrating you today, Puggu! Soon you will wear that white coat and help families who need your care. Keep going even when you feel tired. Every small win counts in this countdown, and I am always proud of the brave, kind woman you are becoming.",
-        bg: "linear-gradient(135deg,#8e2de2,#4a00e0)",
-        photo: "",
-        y: -65
-      },
-      {
-        title: "Quiet Sundays Together",
-        cat: "US",
-        date: "Step By Step",
-        note: "A little closer to your big day! Our future NGO, our parents smiling under one roof, and three kids someday all start with your focus right now. Keep studying at your pace, rest when you need to, and remember I believe in you every single day.",
-        bg: "linear-gradient(135deg,#0f2027,#2c5364)",
-        photo: "",
-        y: 32
-      },
-      {
-        title: "After Tough Mock Tests",
-        cat: "NEET",
-        date: "Keep Going",
-        note: "Happy birthday, sweetheart! Counting down to your results feels exciting because I already know your grit. Bad mock tests cannot erase your brain or your calling. Smile through the grind, protect your peace, and know that every hour you spend today is shaping a bright tomorrow.",
-        bg: "linear-gradient(135deg,#3a1c71,#d76d77)",
-        photo: "",
-        y: -50
-      },
-      {
-        title: "First NGO Camp",
-        cat: "NGO",
-        date: "Future Goal",
-        note: "Here is to your strength, Puggu! Each day on the clock brings us closer to your medical degree and the real help our future NGO will bring. Stay steady, stay kind to yourself, and keep turning pages. I am celebrating you today and cheering for every mile ahead.",
-        bg: "linear-gradient(135deg,#d90429,#ff758f)",
-        photo: "",
-        y: 60
-      },
-      {
-        title: "Our Dream Courtyard",
-        cat: "MILESTONES",
-        date: "Almost There",
-        note: "You are doing better than you think! Every quiet study hour is a countdown to a prouder, calmer future for us. Keep your head up when the syllabus feels heavy. I love your heart, I respect your effort, and I cannot wait to clap loudest when you win.",
-        bg: "linear-gradient(135deg,#f12711,#f5af19)",
-        photo: "",
-        y: -35
-      },
-      {
-        title: "Still My Favorite Person",
-        cat: "US",
-        date: "Birthday 2026",
-        note: "Happy birthday, my love! One more day closer to Doctor Puggu, our future NGO, and the joyful life we are planning together. Keep trusting your steps, enjoy small treats along the way, and remember you are never alone in this race. Today we celebrate you.",
-        bg: "linear-gradient(135deg,#1d1d1f,#e11d48)",
-        photo: "",
-        y: 45
-      }
+      { title: "Future Dr. Puggu", cat: "NEET", date: "Countdown On", note: "Happy birthday, Puggu! Every day brings you closer to your white coat, your future NGO, and our dream home. Keep going one chapter at a time. Each mock test, late night, and quiet smile counts. I am so proud of you, and I cannot wait to celebrate every milestone ahead.", bg: "linear-gradient(135deg,#e11d48,#ff758f)", photo: "", y: -70 },
+      { title: "White Coat Moment", cat: "MILESTONES", date: "Counting Down", note: "One step closer to Doctor Puggu! Do not let one tough score shake your confidence. Every page you read today builds your future clinic and makes our family prouder. Keep counting down the days with hope, because your hard work is already paying off and your best days are coming.", bg: "linear-gradient(135deg,#590d22,#c9184a)", photo: "", y: 55 },
+      { title: "Future NGO Plan", cat: "NGO", date: "Planning Together", note: "Look how far you have come, my love! Today is a countdown to the day people call you Doctor with respect. Take a deep breath, stay calm, and trust your memory. You have the heart to heal people, and I am right here cheering for every single hour you put in.", bg: "linear-gradient(135deg,#f7971e,#ffd200)", photo: "", y: -25 },
+      { title: "Three Kids Someday", cat: "FAMILY", date: "Future Dream", note: "Happy birthday to my favorite fighter! Every revision sheet is one brick in our future NGO and our happy life. You do not need to finish everything today, just keep moving forward. Count down the days with a smile because your dream is closer than it feels.", bg: "linear-gradient(135deg,#ff5e62,#ff9966)", photo: "", y: 72 },
+      { title: "Parents Under One Roof", cat: "FAMILY", date: "Forever Home", note: "Celebrating you today, Puggu! Soon you will wear that white coat and help families who need your care. Keep going even when you feel tired. Every small win counts in this countdown, and I am always proud of the brave, kind woman you are becoming.", bg: "linear-gradient(135deg,#8e2de2,#4a00e0)", photo: "", y: -65 },
+      { title: "Quiet Sundays Together", cat: "US", date: "Step By Step", note: "A little closer to your big day! Our future NGO, our parents smiling under one roof, and three kids someday all start with your focus right now. Keep studying at your pace, rest when you need to, and remember I believe in you every single day.", bg: "linear-gradient(135deg,#0f2027,#2c5364)", photo: "", y: 32 },
+      { title: "After Tough Mock Tests", cat: "NEET", date: "Keep Going", note: "Happy birthday, sweetheart! Counting down to your results feels exciting because I already know your grit. Bad mock tests cannot erase your brain or your calling. Smile through the grind, protect your peace, and know that every hour you spend today is shaping a bright tomorrow.", bg: "linear-gradient(135deg,#3a1c71,#d76d77)", photo: "", y: -50 },
+      { title: "First NGO Camp", cat: "NGO", date: "Future Goal", note: "Here is to your strength, Puggu! Each day on the clock brings us closer to your medical degree and the real help our future NGO will bring. Stay steady, stay kind to yourself, and keep turning pages. I am celebrating you today and cheering for every mile ahead.", bg: "linear-gradient(135deg,#d90429,#ff758f)", photo: "", y: 60 },
+      { title: "Our Dream Courtyard", cat: "MILESTONES", date: "Almost There", note: "You are doing better than you think! Every quiet study hour is a countdown to a prouder, calmer future for us. Keep your head up when the syllabus feels heavy. I love your heart, I respect your effort, and I cannot wait to clap loudest when you win.", bg: "linear-gradient(135deg,#f12711,#f5af19)", photo: "", y: -35 },
+      { title: "Still My Favorite Person", cat: "US", date: "Birthday 2026", note: "Happy birthday, my love! One more day closer to Doctor Puggu, our future NGO, and the joyful life we are planning together. Keep trusting your steps, enjoy small treats along the way, and remember you are never alone in this race. Today we celebrate you.", bg: "linear-gradient(135deg,#1d1d1f,#e11d48)", photo: "", y: 45 }
     ];
 
     function getMemoryView(idx) {
@@ -602,31 +708,11 @@
     const cylinder = document.getElementById("cylinder");
     const scene = document.getElementById("scene");
     const zgToggle = document.getElementById("zgToggle");
-    const soundBtn = document.getElementById("soundBtn");
     const heartCursor = document.getElementById("customHeartCursor");
 
     let radius = Math.min(window.innerWidth * 0.38, 520);
     const step = 360 / memories.length;
-
-    let soundOn = false, audioCtx = null, activeCategory = "ALL", activeIndex = 0;
-
-    function beep(freq = 520, dur = 0.04) {
-      if (!soundOn) return;
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine"; osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(); osc.stop(audioCtx.currentTime + dur);
-    }
-
-    soundBtn.addEventListener("click", () => {
-      soundOn = !soundOn;
-      soundBtn.textContent = soundOn ? "SOUND ON" : "SOUND OFF";
-      if (soundOn) beep(660, 0.08);
-    });
+    let activeCategory = "ALL", activeIndex = 0;
 
     function updateHud() {
       const now = new Date();
@@ -705,7 +791,6 @@
       document.querySelectorAll(".filter-item").forEach((f) => f.classList.toggle("active", f.dataset.cat === cat));
       cylCards.forEach((c) => c.el.classList.toggle("filtered-out", cat !== "ALL" && c.cat !== cat));
       zgCards.forEach((c) => c.el.style.opacity = (cat !== "ALL" && c.cat !== cat) ? "0.14" : "1");
-      beep(620, 0.04);
     }
     document.querySelectorAll(".filter-item").forEach((item) => item.addEventListener("click", () => setFilter(item.dataset.cat)));
 
@@ -714,7 +799,7 @@
       if (document.body.classList.contains("zg-active") || document.getElementById("letterModal").classList.contains("open")) return;
       const dir = e.deltaY >= 0 ? -1 : 1, mag = Math.min(Math.abs(e.deltaY), 260);
       spinVelocity = Math.max(-MAX_SPIN_VELOCITY, Math.min(MAX_SPIN_VELOCITY, spinVelocity + dir * (0.45 + Math.pow(mag / 55, 1.38) * 2.8)));
-      targetRotY += dir * mag * 0.22; scrollBoostTimer = 18; beep(400 + Math.min(mag, 220), 0.02);
+      targetRotY += dir * mag * 0.22; scrollBoostTimer = 18;
     }, { passive: true });
 
     scene.addEventListener("pointerdown", (e) => {
@@ -742,8 +827,8 @@
 
     window.addEventListener("pointerleave", () => { if (heartCursor) heartCursor.classList.remove("active", "grabbing"); });
     window.addEventListener("pointerup", () => { isDraggingCyl = false; if (heartCursor) heartCursor.classList.remove("grabbing"); });
-    zgToggle.addEventListener("click", () => { const active = document.body.classList.toggle("zg-active"); beep(active ? 760 : 340, 0.08); });
-    document.getElementById("resetBtn").addEventListener("click", () => { document.body.classList.remove("zg-active"); setFilter("ALL"); spinVelocity = 0; targetRotY = 0; beep(440, 0.06); });
+    zgToggle.addEventListener("click", () => { document.body.classList.toggle("zg-active"); });
+    document.getElementById("resetBtn").addEventListener("click", () => { document.body.classList.remove("zg-active"); setFilter("ALL"); spinVelocity = 0; targetRotY = 0; });
 
     const modal = document.getElementById("modal");
     const modalBox = document.getElementById("modalBox");
@@ -769,13 +854,13 @@
       modalDate.textContent = view.date || ""; modalTitle.textContent = view.title;
       modalDoodle.innerHTML = view.doodle; modalDoodle.style.display = view.photo ? "none" : "flex";
       modalNote.textContent = view.note; modalNoteInput.value = view.note; modalPhotoInput.value = view.photo;
-      setEditMode(false); modal.classList.add("open"); beep(700, 0.06);
+      setEditMode(false); modal.classList.add("open");
     }
     editNoteBtn.onclick = () => setEditMode(true);
     saveNoteBtn.onclick = () => {
       savedData[activeIndex] = { note: modalNoteInput.value.trim() || memories[activeIndex].note, photo: modalPhotoInput.value.trim() };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(savedData));
-      refreshCardVisuals(activeIndex); openModal(activeIndex); beep(780, 0.06);
+      refreshCardVisuals(activeIndex); openModal(activeIndex);
     };
     document.getElementById("closeBtn").onclick = () => modal.classList.remove("open");
     document.getElementById("prevBtn").onclick = () => openModal(activeIndex - 1);
@@ -783,7 +868,7 @@
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
 
     const letterModal = document.getElementById("letterModal");
-    document.getElementById("openLetterBtn").onclick = () => { letterModal.classList.add("open"); beep(740, 0.07); };
+    document.getElementById("openLetterBtn").onclick = () => { letterModal.classList.add("open"); };
     document.getElementById("closeLetterBtn").onclick = () => letterModal.classList.remove("open");
     letterModal.addEventListener("click", (e) => { if (e.target === letterModal) letterModal.classList.remove("open"); });
 
