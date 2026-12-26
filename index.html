@@ -176,12 +176,14 @@
       z-index: 60; pointer-events: none;
     }
     footer > * { pointer-events: auto; }
-    .footer-meta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .footer-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     .scroll-cue { color: var(--muted); }
-    .letter-pill {
-      background: var(--accent); color: #fff; border: none; padding: 6px 14px;
-      border-radius: 999px; font: inherit; font-weight: 800; letter-spacing: 0.06em;
+    .letter-pill, .replay-pill {
+      border: none; padding: 6px 14px; border-radius: 999px;
+      font: inherit; font-weight: 800; letter-spacing: 0.06em;
     }
+    .letter-pill { background: var(--accent); color: #fff; }
+    .replay-pill { background: rgba(255,255,255,0.92); color: var(--ink); border: 1.5px solid var(--ink); }
 
     .zg-toggle {
       display: flex; align-items: center; gap: 10px;
@@ -205,7 +207,6 @@
       will-change: transform, opacity; filter: drop-shadow(0 6px 14px rgba(225, 29, 72, 0.24));
     }
 
-    /* Birthday Entrance: dim light -> bright glow, balloons, sprinkles */
     #birthdayIntro {
       position: fixed; inset: 0; z-index: 200;
       background: radial-gradient(circle at 50% 45%, rgba(255, 228, 236, 0.16), rgba(14, 8, 16, 0.96) 72%);
@@ -337,9 +338,9 @@
 <body>
   <div id="birthdayIntro">
     <div class="intro-card">
-      <small>DIM LIGHTS . WARM GLOW</small>
+      <small>CANDLELIGHT . WARM GLOW</small>
       <h1>Happy Birthday, Puggu</h1>
-      <p>Tap to turn on the lights, float the balloons, sprinkle the sky, and play your birthday tune.</p>
+      <p>Tap to brighten the room, float the balloons, scatter sprinkles, and start your music box tune.</p>
       <button class="intro-btn" id="startCelebrationBtn">TURN ON THE LIGHTS</button>
     </div>
   </div>
@@ -388,21 +389,21 @@
   </div>
 
   <aside class="clients">
-    <p>PROUD OF YOU</p>
+    <p>LITTLE WISHES</p>
     <div class="client-logos">
-      <span>DR. PUGGU</span>
-      <span>FUTURE NGO</span>
-      <span>HOME</span>
+      <span>WHITE COAT</span>
+      <span>RAINY DRIVES</span>
+      <span>WARM TEA</span>
     </div>
   </aside>
 
   <aside class="filters" id="filters">
-    <div class="filter-item active" data-cat="ALL">ALL DREAMS</div>
-    <div class="filter-item" data-cat="NEET">NEET</div>
-    <div class="filter-item" data-cat="NGO">NGO</div>
-    <div class="filter-item" data-cat="FAMILY">FAMILY</div>
-    <div class="filter-item" data-cat="US">US</div>
-    <div class="filter-item" data-cat="MILESTONES">MILESTONES</div>
+    <div class="filter-item active" data-cat="ALL">ALL WISHES</div>
+    <div class="filter-item" data-cat="NEET">CLINIC</div>
+    <div class="filter-item" data-cat="NGO">KINDNESS</div>
+    <div class="filter-item" data-cat="FAMILY">TABLE</div>
+    <div class="filter-item" data-cat="US">COZY US</div>
+    <div class="filter-item" data-cat="MILESTONES">TREATS</div>
   </aside>
 
   <div class="scene" id="scene">
@@ -413,10 +414,11 @@
     <div class="footer-meta">
       <span>HAPPY BIRTHDAY PUGGU</span>
       <button class="letter-pill" id="openLetterBtn">LOVE LETTER</button>
+      <button class="replay-pill" id="replayLightsBtn">REPLAY LIGHTS</button>
       <span class="scroll-cue">DRAG OR SCROLL TO SPIN</span>
     </div>
     <div class="zg-toggle" id="zgToggle">
-      <span>FLOATING DREAMS</span>
+      <span>FLOATING WISHES</span>
       <div class="switch"></div>
     </div>
   </footer>
@@ -462,25 +464,17 @@
         <small style="color:var(--muted);font-weight:700;">HAPPY BIRTHDAY</small>
       </div>
       <div class="letter-scroll" id="loveLetterBody">
-        <p>Happy birthday, Puggu. Today is your day, and I want you to sit down, take a deep breath, and feel how much I love you and how proud I am of you. Forget about marks, ranks, clocks, and worries for a few minutes. You have worked so hard this year, often in silence, and you deserve to smile without guilt. Whenever I look at our future, I do not just see dreams on paper. I see your kindness, your courage, and the life we are slowly building together.</p>
+        <p>Happy birthday, Puggu. On your morning, I want you to leave your highlighter caps on the desk and let yourself feel genuinely spoiled. You have a rare way of turning ordinary rooms into places people want to stay, whether that is humming a song while packing your bag or asking twice if everyone has eaten.</p>
 
-        <p>I also want to talk honestly about us. We have had fights, misunderstandings, and tired days where neither of us handled things smoothly. I take full responsibility for my mistakes. I know there were times I spoke too fast, replied carelessly, or made you feel less heard than you should feel. Love is not easy every single afternoon. Real love shows up when ego drops, when someone says sorry with an open heart, and when both people choose to fix things instead of walking away. You never have to be perfect for me to love you. I am working every day to be calmer, kinder, and more patient with you.</p>
+        <p>We have had rough edges this year. I know there were moments where my tone came out sharp, my replies were too short, or I missed the quiet hint that you needed a hug instead of advice. I own that without excuses. Growing up together means learning how to soften our voices before pride builds a wall.</p>
 
-        <p>What I admire most about you is how deeply you care. You notice small things that other people miss. You remember when someone is hurt, and you try to make them feel safe. Never think your soft heart is a weakness. The world already has enough harshness, and your warmth is rare. I want our relationship to be a place where you can rest, tell me what is on your mind without fear, and laugh like we used to on our best days.</p>
+        <p>Watching you chase medicine still amazes me. Half the world sees textbooks and numbers; I see the future doctor who will warm her stethoscope between her palms before touching a child's chest. Even on days when a mock test stings, your patience with difficult chapters proves you belong in that coat.</p>
 
-        <p>Your NEET preparation is one of the biggest reasons I respect you so much. People who have never sat with heavy books late at night do not understand how draining it is. There are days when the syllabus feels too big, when mock test scores hurt, and when you doubt yourself. Please remember that one bad test does not define your brain or your future. You do not have to finish the whole mountain today. Just finish this hour, revise one honest chapter, and keep going. Every single page you read is bringing you closer to your white coat.</p>
+        <p>One day, when we have the time, savings, and steadiness to launch a community initiative of our own, I picture simple things first: eye checkups in small towns, notebooks for kids who share one pencil, and a corner where elders are never rushed out the door. Real care does not need a loud stage.</p>
 
-        <p>Close your eyes and think about the day people call you Doctor. Think about how proud your parents will be, how proud my parents will be, and how proud you will feel when you look in the mirror. Patients will trust you because you do not just treat bodies, you care about people. Even when you feel slow or tired, keep walking. The doctor you want to become is already inside you.</p>
+        <p>I also love our quieter blueprints: a sunny balcony with herbs in clay pots, three noisy kids someday arguing over who gets the window seat, and both sets of our parents sharing morning chai with zero rush. Four generations under one roof sounds loud, messy, and deeply lucky.</p>
 
-        <p>Our dreams go even further than a hospital. I feel so proud when we plan to open our NGO in the future. Many people talk about helping others, but we actually want to build something real. With your medical heart and my energy to plan and build, we can launch health camps, give medicines and care kits, support poor students with books, and stand beside families who have nobody else. Our NGO will be about real work and real dignity, not just photos or speeches.</p>
-
-        <p>I also love thinking about our future home. I see a warm house full of light, good food, and peace. One day, when we are ready, I love imagining us having three children together. Picturing our future kids running around with your smile, asking a hundred questions every evening, fighting over toys, and coming to you for comfort makes me smile so much. You are going to be an amazing mother one day. You will teach them good manners, listen to their fears, and cheer for every small win in their lives.</p>
-
-        <p>And living right there with us will be both sets of our parents. Having our parents under one roof is not a burden to me, it is a blessing. I want morning tea with them, old stories at dinner, festival mornings together, and the peace of knowing they are safe, respected, and never lonely. Watching our future children grow up with their grandparents around will be one of the greatest gifts of our life.</p>
-
-        <p>All the little things that bring a smile to your face matter to me too. Good street food, your favorite songs, a quiet evening drive, neat notes, hot tea when it is cold, and small surprises that remind you someone is thinking of you. Do not wait until every goal is finished to enjoy life. Smile today, rest a little, and let yourself be celebrated.</p>
-
-        <p>Happy birthday, my love. Be proud of how far you have come. Be proud of the student, the partner, the future doctor, the future NGO founder, the future mother of our three children, and the daughter you are. No matter what happens, I am standing right beside you. I love you today, tomorrow, and always.</p>
+        <p>Until all those chapters arrive, I want your present to feel sweet too. Hot gulab jamun after a rainstorm, fresh gel pens, window seats on late trains, voice notes that make you snort-laugh, and a partner who stays in your corner on both loud wins and quiet days. Happy birthday, my favorite person.</p>
       </div>
     </div>
     <div class="modal-actions">
@@ -490,11 +484,10 @@
 
   <script>
     const TOGETHER_SINCE = "2025-01-01";
-    const STORAGE_KEY = "puggu_dreams_v6";
+    const STORAGE_KEY = "puggu_dreams_v7";
     const savedData = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
     const previewMode = new URLSearchParams(location.search).get("preview") === "1";
 
-    // Soft, cozy Happy Birthday music box melody (Web Audio API)
     let tuneOn = false, tuneTimer = null, audioCtx = null, masterGain = null;
     const birthdayNotes = [
       [392.00, 0.36], [392.00, 0.24], [440.00, 0.62], [392.00, 0.62], [523.25, 0.62], [493.88, 1.15],
@@ -569,7 +562,6 @@
       else startBirthdayTune();
     });
 
-    // Balloons & sprinkles celebration layer
     const celLayer = document.getElementById("celebrationLayer");
     const balloonColors = ["#ff758f", "#ffd166", "#ff9ebb", "#c084fc", "#fb7185", "#fda4af"];
     const sprinkleColors = ["#e11d48", "#ffd166", "#ff758f", "#a78bfa", "#34d399", "#fb923c"];
@@ -604,7 +596,8 @@
 
     function triggerLightUpCelebration() {
       const intro = document.getElementById("birthdayIntro");
-      intro.classList.add("brighten");
+      intro.classList.remove("done");
+      requestAnimationFrame(() => intro.classList.add("brighten"));
       spawnBalloonWave(20);
       spawnSprinkles(65);
       setTimeout(() => spawnBalloonWave(12), 1800);
@@ -617,7 +610,12 @@
       triggerLightUpCelebration();
     });
 
-    // Gentle ambient balloons & sprinkles on load while dim
+    document.getElementById("replayLightsBtn").addEventListener("click", () => {
+      const intro = document.getElementById("birthdayIntro");
+      intro.classList.remove("brighten", "done");
+      setTimeout(triggerLightUpCelebration, 180);
+    });
+
     spawnBalloonWave(8);
     spawnSprinkles(25);
 
@@ -670,29 +668,109 @@
     setInterval(updateGifts, 1000);
 
     const doodles = [
-      `<svg viewBox="0 0 96 96" fill="none"><path d="M26 22v22a22 22 0 0 0 44 0V22" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M22 22h10M66 22h10" stroke="#ffd6e0" stroke-width="5" stroke-linecap="round"/><path d="M48 66v10a12 12 0 0 0 24 0v-6" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path fill="#ff758f" stroke="#fff" stroke-width="2.5" d="M72 52c0-5-5-8-8-4-3-4-8-1-8 4 0 6 8 11 8 11s8-5 8-11z"/></svg>`,
-      `<svg viewBox="0 0 96 96" fill="none"><path d="M36 18h24l18 14-8 16-8-6v36H34V42l-8 6-8-16 18-14z" fill="#fff0f5" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M48 18v34" stroke="#e11d48" stroke-width="3"/><circle cx="76" cy="20" r="4" fill="#ffd166"/><circle cx="20" cy="24" r="3" fill="#ffd166"/></svg>`,
-      `<svg viewBox="0 0 96 96" fill="none"><rect x="20" y="42" width="56" height="36" rx="6" fill="#fff7ed" stroke="#fff" stroke-width="3"/><rect x="16" y="32" width="64" height="14" rx="5" fill="#ffd166" stroke="#fff" stroke-width="2.5"/><path d="M48 32v46" stroke="#e11d48" stroke-width="4"/><path fill="#ff4d8d" d="M48 26c-4-7-14-6-14 2 0 5 14 11 14 11s14-6 14-11c0-8-10-9-14-2z"/></svg>`,
-      `<svg viewBox="0 0 96 96" fill="none"><path fill="#ffd166" stroke="#fff" stroke-width="2.5" d="M48 18l6 14 15 1-11 10 3 15-13-8-13 8 3-15-11-10 15-1 6-14z"/><path fill="#ff9ebb" stroke="#fff" stroke-width="2" d="M24 56l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1 4-9z"/><path fill="#fff0f5" stroke="#fff" stroke-width="2" d="M72 56l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1 4-9z"/></svg>`,
-      `<svg viewBox="0 0 96 96" fill="none"><path d="M18 46L48 20l30 26v32H18V46z" fill="#fff0f5" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/><rect x="40" y="54" width="16" height="24" rx="3" fill="#e11d48"/><path fill="#ff758f" d="M48 43c-3-4-8-3-8 1 0 3 8 7 8 7s8-4 8-7c0-4-5-5-8-1z"/></svg>`,
+      `<svg viewBox="0 0 96 96" fill="none"><path d="M26 22v22a22 22 0 0 0 44 0V22" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M22 22h10M66 22h10" stroke="#ffd6e0" stroke-width="5" stroke-linecap="round"/><circle cx="72" cy="60" r="10" fill="#ff758f" stroke="#fff" stroke-width="2.5"/></svg>`,
+      `<svg viewBox="0 0 96 96" fill="none"><path d="M22 26h24a8 8 0 0 1 8 8v38a6 6 0 0 0-6-6H22V26zm52 0H50a8 8 0 0 0-8 8v38a6 6 0 0 1 6-6h26V26z" fill="#fff" stroke="#ffd6e0" stroke-width="2.5"/><path d="M68 18l10 10-28 28-12 2 2-12 28-28z" fill="#ffd166"/></svg>`,
+      `<svg viewBox="0 0 96 96" fill="none"><path d="M18 60c10-22 24-30 34-26 8 3 12 10 26 8" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="28" cy="34" r="9" fill="#ffd166"/><circle cx="70" cy="30" r="7" fill="#ff9ebb"/></svg>`,
+      `<svg viewBox="0 0 96 96" fill="none"><path d="M18 46L48 20l30 26v32H18V46z" fill="#fff0f5" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/><rect x="40" y="54" width="16" height="24" rx="3" fill="#e11d48"/></svg>`,
       `<svg viewBox="0 0 96 96" fill="none"><rect x="22" y="38" width="42" height="32" rx="8" fill="#fff7ed" stroke="#fff" stroke-width="3"/><path d="M64 46h8a8 8 0 0 1 0 16h-8" stroke="#fff" stroke-width="4"/><path d="M34 26c0-5 6-5 6-10M48 26c0-5 6-5 6-10" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/></svg>`,
-      `<svg viewBox="0 0 96 96" fill="none"><path d="M20 26h24a8 8 0 0 1 8 8v38a6 6 0 0 0-6-6H20V26zm56 0H52a8 8 0 0 0-8 8v38a6 6 0 0 1 6-6h26V26z" fill="#fff" stroke="#ffd6e0" stroke-width="2.5"/><path d="M68 18l10 10-28 28-12 2 2-12 28-28z" fill="#ffd166"/></svg>`,
-      `<svg viewBox="0 0 96 96" fill="none"><circle cx="48" cy="48" r="28" fill="#fff0f5" stroke="#fff" stroke-width="3"/><path d="M48 32v32M32 48h32" stroke="#e11d48" stroke-width="7" stroke-linecap="round"/></svg>`,
-      `<svg viewBox="0 0 96 96" fill="none"><circle cx="48" cy="44" r="16" fill="#ffd166" stroke="#fff" stroke-width="3"/><path d="M48 16v8M48 64v8M20 44h8M68 44h8M28 24l6 6M62 58l6 6M68 24l-6 6M34 58l-6 6" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+      `<svg viewBox="0 0 96 96" fill="none"><circle cx="34" cy="52" r="14" fill="#ff758f" stroke="#fff" stroke-width="2.5"/><circle cx="62" cy="44" r="16" fill="#ffd166" stroke="#fff" stroke-width="2.5"/><path d="M34 66v16M62 60v22" stroke="#fff" stroke-width="3"/></svg>`,
+      `<svg viewBox="0 0 96 96" fill="none"><path d="M16 66l18-24 14 14 16-26 16 36H16z" fill="#fff0f5" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="72" cy="24" r="9" fill="#ffd166"/></svg>`,
+      `<svg viewBox="0 0 96 96" fill="none"><rect x="20" y="32" width="56" height="44" rx="10" fill="#fff0f5" stroke="#fff" stroke-width="3"/><path d="M34 32v-8a14 14 0 0 1 28 0v8" stroke="#ffd166" stroke-width="4"/><circle cx="48" cy="55" r="7" fill="#e11d48"/></svg>`,
+      `<svg viewBox="0 0 96 96" fill="none"><path fill="#ffd166" stroke="#fff" stroke-width="2.5" d="M48 16l7 16 17 2-13 11 4 17-15-9-15 9 4-17-13-11 17-2 7-16z"/></svg>`,
       `<svg viewBox="0 0 96 96" fill="none"><rect x="22" y="48" width="52" height="28" rx="8" fill="#fff0f5" stroke="#fff" stroke-width="3"/><path d="M24 54c6-7 12-7 18 0 6 7 12 7 18 0 6-7 10-5 12 0" stroke="#ff758f" stroke-width="4" stroke-linecap="round"/><path d="M48 24v20" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="20" r="5" fill="#ff4d8d"/></svg>`
     ];
 
     const memories = [
-      { title: "Future Dr. Puggu", cat: "NEET", date: "Countdown On", note: "Happy birthday, Puggu! Every day brings you closer to your white coat, your future NGO, and our dream home. Keep going one chapter at a time. Each mock test, late night, and quiet smile counts. I am so proud of you, and I cannot wait to celebrate every milestone ahead.", bg: "linear-gradient(135deg,#e11d48,#ff758f)", photo: "", y: -70 },
-      { title: "White Coat Moment", cat: "MILESTONES", date: "Counting Down", note: "One step closer to Doctor Puggu! Do not let one tough score shake your confidence. Every page you read today builds your future clinic and makes our family prouder. Keep counting down the days with hope, because your hard work is already paying off and your best days are coming.", bg: "linear-gradient(135deg,#590d22,#c9184a)", photo: "", y: 55 },
-      { title: "Future NGO Plan", cat: "NGO", date: "Planning Together", note: "Look how far you have come, my love! Today is a countdown to the day people call you Doctor with respect. Take a deep breath, stay calm, and trust your memory. You have the heart to heal people, and I am right here cheering for every single hour you put in.", bg: "linear-gradient(135deg,#f7971e,#ffd200)", photo: "", y: -25 },
-      { title: "Three Kids Someday", cat: "FAMILY", date: "Future Dream", note: "Happy birthday to my favorite fighter! Every revision sheet is one brick in our future NGO and our happy life. You do not need to finish everything today, just keep moving forward. Count down the days with a smile because your dream is closer than it feels.", bg: "linear-gradient(135deg,#ff5e62,#ff9966)", photo: "", y: 72 },
-      { title: "Parents Under One Roof", cat: "FAMILY", date: "Forever Home", note: "Celebrating you today, Puggu! Soon you will wear that white coat and help families who need your care. Keep going even when you feel tired. Every small win counts in this countdown, and I am always proud of the brave, kind woman you are becoming.", bg: "linear-gradient(135deg,#8e2de2,#4a00e0)", photo: "", y: -65 },
-      { title: "Quiet Sundays Together", cat: "US", date: "Step By Step", note: "A little closer to your big day! Our future NGO, our parents smiling under one roof, and three kids someday all start with your focus right now. Keep studying at your pace, rest when you need to, and remember I believe in you every single day.", bg: "linear-gradient(135deg,#0f2027,#2c5364)", photo: "", y: 32 },
-      { title: "After Tough Mock Tests", cat: "NEET", date: "Keep Going", note: "Happy birthday, sweetheart! Counting down to your results feels exciting because I already know your grit. Bad mock tests cannot erase your brain or your calling. Smile through the grind, protect your peace, and know that every hour you spend today is shaping a bright tomorrow.", bg: "linear-gradient(135deg,#3a1c71,#d76d77)", photo: "", y: -50 },
-      { title: "First NGO Camp", cat: "NGO", date: "Future Goal", note: "Here is to your strength, Puggu! Each day on the clock brings us closer to your medical degree and the real help our future NGO will bring. Stay steady, stay kind to yourself, and keep turning pages. I am celebrating you today and cheering for every mile ahead.", bg: "linear-gradient(135deg,#d90429,#ff758f)", photo: "", y: 60 },
-      { title: "Our Dream Courtyard", cat: "MILESTONES", date: "Almost There", note: "You are doing better than you think! Every quiet study hour is a countdown to a prouder, calmer future for us. Keep your head up when the syllabus feels heavy. I love your heart, I respect your effort, and I cannot wait to clap loudest when you win.", bg: "linear-gradient(135deg,#f12711,#f5af19)", photo: "", y: -35 },
-      { title: "Still My Favorite Person", cat: "US", date: "Birthday 2026", note: "Happy birthday, my love! One more day closer to Doctor Puggu, our future NGO, and the joyful life we are planning together. Keep trusting your steps, enjoy small treats along the way, and remember you are never alone in this race. Today we celebrate you.", bg: "linear-gradient(135deg,#1d1d1f,#e11d48)", photo: "", y: 45 }
+      {
+        title: "Stethoscope Warmth",
+        cat: "NEET",
+        date: "Day 142 Left",
+        note: "Two more months of flashcards and you will be the doctor who warms cold metal before every checkup. Keep your chin up tonight.",
+        bg: "linear-gradient(135deg,#e11d48,#ff758f)",
+        photo: "",
+        y: -70
+      },
+      {
+        title: "Fresh Gel Pens",
+        cat: "MILESTONES",
+        date: "Small Joy",
+        note: "May your revision notebooks stay neat, your margins fill with doodles, and every tricky diagram finally click on the first read.",
+        bg: "linear-gradient(135deg,#590d22,#c9184a)",
+        photo: "",
+        y: 55
+      },
+      {
+        title: "Monsoon Window Seat",
+        cat: "US",
+        date: "Rainy Plans",
+        note: "Save a corner seat by the glass for us. One song on repeat, two paper cups of ginger tea, and zero hurry to get anywhere.",
+        bg: "linear-gradient(135deg,#0f2027,#2c5364)",
+        photo: "",
+        y: -25
+      },
+      {
+        title: "Balcony Herb Pots",
+        cat: "FAMILY",
+        date: "Someday Yard",
+        note: "Mint, tulsi, and fairy lights along the railing. A quiet terrace where our parents can stretch their legs after dinner.",
+        bg: "linear-gradient(135deg,#ff5e62,#ff9966)",
+        photo: "",
+        y: 72
+      },
+      {
+        title: "Sunday Chai Table",
+        cat: "FAMILY",
+        date: "Four Generations",
+        note: "Picture two sets of parents trading old stories while three kids someday beg for one extra biscuit before homework starts.",
+        bg: "linear-gradient(135deg,#8e2de2,#4a00e0)",
+        photo: "",
+        y: -65
+      },
+      {
+        title: "Street Food Detour",
+        cat: "US",
+        date: "Cheat Night",
+        note: "After your next big test, no calorie counting and no guilt. Just hot snacks, loud laughs, and walking home slow.",
+        bg: "linear-gradient(135deg,#f7971e,#ffd200)",
+        photo: "",
+        y: 32
+      },
+      {
+        title: "Village Eye Van",
+        cat: "NGO",
+        date: "Future Spark",
+        note: "When our future initiative is ready, I want kids getting clear glasses and real checkups without traveling half a day.",
+        bg: "linear-gradient(135deg,#3a1c71,#d76d77)",
+        photo: "",
+        y: -50
+      },
+      {
+        title: "Voice Note Vault",
+        cat: "US",
+        date: "Keep Smiling",
+        note: "Your sleepy goodnights and random 2 a.m. biology facts are still my favorite audio files on earth.",
+        bg: "linear-gradient(135deg,#d90429,#ff758f)",
+        photo: "",
+        y: 60
+      },
+      {
+        title: "First Nameplate",
+        cat: "NEET",
+        date: "Countdown On",
+        note: "Brass letters catching afternoon sun outside your room. Every tired hour you give this desk is buying that moment.",
+        bg: "linear-gradient(135deg,#f12711,#f5af19)",
+        photo: "",
+        y: -35
+      },
+      {
+        title: "Candle Wish #1",
+        cat: "MILESTONES",
+        date: "Birthday 2026",
+        note: "Make a selfish wish first, Puggu. You spend so much energy holding everyone else together that you deserve to go first today.",
+        bg: "linear-gradient(135deg,#1d1d1f,#e11d48)",
+        photo: "",
+        y: 45
+      }
     ];
 
     function getMemoryView(idx) {
