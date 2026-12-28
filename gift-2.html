@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gift 02 · Memory Gallery</title>
+  <style>
+    :root {
+      --bg: #f7f3ee;
+      --paper: #fffdf9;
+      --ink: #241f21;
+      --muted: #6c6266;
+      --accent: #a94b5a;
+      --line: rgba(36, 31, 33, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .top-link {
+      display: inline-block;
+      margin-bottom: 1.5rem;
+      font-family: system-ui, sans-serif;
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .top-link:hover { color: var(--accent); }
+    header { text-align: center; margin-bottom: 2.4rem; }
+    .kicker {
+      font-family: system-ui, sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    h1 { margin: 0.45rem 0 0.5rem; font-weight: 500; font-size: clamp(2rem, 4vw, 2.7rem); }
+    .sub { color: var(--muted); max-width: 56ch; margin: 0 auto; line-height: 1.6; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 1.15rem;
+    }
+    .card {
+      margin: 0;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0.6rem 0.6rem 0.85rem;
+      box-shadow: 0 10px 26px rgba(36, 31, 33, 0.05);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 34px rgba(36, 31, 33, 0.1);
+    }
+    .frame {
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      border-radius: 10px;
+      background: #ece6df;
+    }
+    .frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 18%;
+      display: block;
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-top: 0.65rem;
+      padding: 0 0.15rem;
+      font-family: system-ui, sans-serif;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .tag { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+    dialog {
+      border: none;
+      border-radius: 16px;
+      padding: 0;
+      max-width: min(92vw, 760px);
+      background: #151214;
+      color: #fff;
+    }
+    dialog::backdrop { background: rgba(21, 18, 20, 0.75); }
+    .modal { padding: 1rem; position: relative; }
+    .modal img {
+      width: 100%;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
+    }
+    .modal-caption {
+      margin: 0.7rem 0.2rem 0.15rem;
+      font-family: system-ui, sans-serif;
+      font-size: 0.9rem;
+      color: #efe8ea;
+    }
+    .close {
+      position: absolute;
+      top: 1.3rem;
+      right: 1.3rem;
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="top-link" href="./index.html">← Back to gifts</a>
+    <header>
+      <div class="kicker">Gift 02 · Batch Archive</div>
+      <h1>20 Frames from the Drive</h1>
+      <p class="sub">Click any frame to inspect it full-size.</p>
+    </header>
+
+    <section class="grid" id="grid"></section>
+  </div>
+
+  <dialog id="box">
+    <div class="modal">
+      <button class="close" id="closeBox" aria-label="Close">×</button>
+      <img id="stageImg" alt="" />
+      <p class="modal-caption" id="cap"></p>
+    </div>
+  </dialog>
+
+  <script>
+    const files = [
+      "IF-50458-F20596.jpg", "IF-50458-F20597.jpg", "IF-50458-F20598.jpg", "IF-50458-F20599.jpg",
+      "IF-50458-F20600.jpg", "IF-50458-F20601.jpg", "IF-50458-F20602.jpg", "IF-50458-F20603.jpg",
+      "IF-50458-F20604.jpg", "IF-50458-F20605.jpg", "IF-50458-F20606.jpg", "IF-50458-F20607.jpg",
+      "IF-50458-F20608.jpg", "IF-50458-F20609.jpg", "IF-50458-F20610.jpg", "IF-50458-F20611.jpg",
+      "IF-50458-F20612.jpg", "IF-50458-F20613.jpg", "IF-50458-F20614.jpg", "IF-50458-F20615.jpg"
+    ];
+
+    const grid = document.getElementById("grid");
+    const box = document.getElementById("box");
+    const stageImg = document.getElementById("stageImg");
+    const cap = document.getElementById("cap");
+
+    files.forEach((name, i) => {
+      const num = String(i + 1).padStart(2, "0");
+      const fig = document.createElement("figure");
+      fig.className = "card";
+      fig.innerHTML = `
+        <div class="frame"><img src="./${name}" alt="Frame ${num}" loading="lazy" /></div>
+        <figcaption class="meta"><span class="tag">#${num} / 20</span><span>${name.replace(".jpg", "")}</span></figcaption>
+      `;
+      fig.addEventListener("click", () => {
+        stageImg.src = `./${name}`;
+        stageImg.alt = `Frame ${num}`;
+        cap.textContent = `Frame #${num} / 20 · ${name}`;
+        box.showModal();
+      });
+      grid.appendChild(fig);
+    });
+
+    const reset = () => { stageImg.src = ""; box.close(); };
+    document.getElementById("closeBox").addEventListener("click", reset);
+    box.addEventListener("click", (e) => { if (e.target === box) reset(); });
+  </script>
+</body>
+</html>
